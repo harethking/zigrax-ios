@@ -160,6 +160,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         case "rewarded": ads.showRewarded(slot: slot, test: test)
         case "privacyOptions": ads.privacyOptions()
         case "ntAsk", "ntSetup", "ntTest": Push.shared.handle(m)
+        case "vidBegin", "vidChunk", "vidEnd": Video.shared.host = self; Video.shared.handle(m)
         default: break
         }
     }

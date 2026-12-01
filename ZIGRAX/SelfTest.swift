@@ -43,6 +43,24 @@ enum SelfTest {
           const r = await fetch("https://kfiyrxabfycnftgnipqd.supabase.co/rest/v1/rpc/zx_ads_config", { method: "POST", headers: { "Content-Type": "application/json", "apikey": (window.SB_KEY || "") }, body: "{}" });
           out.network = r.status;
         } catch (e) { out.network = String(e); }
+        // cinematic video: WebCodecs + the MP4 writer inside WKWebView (a short real encode)
+        try {
+          out.vEnc = typeof VideoEncoder; out.aEnc = typeof AudioEncoder; out.mux = typeof Mp4Muxer;
+          if (typeof VideoEncoder === "function") {
+            for (const c of ["avc1.640028", "avc1.4d0028", "avc1.42e028"]) { try { out["v_" + c] = (await VideoEncoder.isConfigSupported({ codec: c, width: 1080, height: 1920, bitrate: 8e6, framerate: 30 })).supported; } catch (e) { out["v_" + c] = String(e); } }
+          }
+          if (typeof AudioEncoder === "function") for (const c of ["mp4a.40.2", "opus"]) { try { out["a_" + c] = (await AudioEncoder.isConfigSupported({ codec: c, sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 })).supported; } catch (e) { out["a_" + c] = String(e); } }
+          if (typeof VideoEncoder === "function" && typeof Mp4Muxer !== "undefined") {
+            const W = 540, H = 960, mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), fastStart: "in-memory", firstTimestampBehavior: "offset", video: { codec: "avc", width: W, height: H, frameRate: 30 } });
+            let err = null; const enc = new VideoEncoder({ output: (ch, meta) => mux.addVideoChunk(ch, meta), error: e => { err = String(e); } });
+            enc.configure({ codec: "avc1.42e028", width: W, height: H, bitrate: 2e6, framerate: 30 });
+            const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+            const t0 = performance.now();
+            for (let k = 0; k < 30; k++) { x.fillStyle = "hsl(" + k * 12 + ",60%,40%)"; x.fillRect(0, 0, W, H); const f = new VideoFrame(cv, { timestamp: k * 33333 }); enc.encode(f, { keyFrame: k === 0 }); f.close(); }
+            await enc.flush(); mux.finalize();
+            out.cineEncode = err || (mux.target.buffer.byteLength + " bytes in " + Math.round(performance.now() - t0) + " ms");
+          }
+        } catch (e) { out.cineEncode = String(e); }
         await t(1500);
         out.splashGone = !document.getElementById("zxSplash");
         out.pageErrors = (window.__zxErrs || []).slice(0, 5);

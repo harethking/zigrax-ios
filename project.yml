@@ -55,6 +55,7 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSMicrophoneUsageDescription: "يحتاج زيغراكس الميكروفون فقط عندما تسجّل رسالة صوتية لصديقك."
         NSCameraUsageDescription: "يحتاج زيغراكس الكاميرا فقط إذا اخترت التقاط صورة لإرسالها أو لصورة حسابك."
+        NSPhotoLibraryAddUsageDescription: "يحتاج زيغراكس إذن الإضافة إلى الصور فقط لحفظ فيديو مباراتك."
         NSPhotoLibraryUsageDescription: "يحتاج زيغراكس الصور فقط عندما تختار صورة لإرسالها أو لصورة حسابك."
         NSUserTrackingUsageDescription: "نستخدم هذا المعرّف لعرض إعلانات أنسب لك. يمكنك الرفض وستظهر لك إعلانات عامة."
         GADApplicationIdentifier: $(ZX_ADMOB_APP_ID)
