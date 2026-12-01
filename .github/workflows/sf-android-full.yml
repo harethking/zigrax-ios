@@ -7,7 +7,7 @@ on:
   push:
     paths: [".github/workflows/sf-android-full.yml"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -38,3 +38,10 @@ jobs:
         with:
           name: zxsfx-android
           path: out/
+      - name: Keep the binaries on the branch sfx-android-bin
+        run: |
+          cd out && rm -rf test
+          git init -q && git checkout -q -b sfx-android-bin
+          git config user.name zigrax-ci && git config user.email zigrax-ci@users.noreply.github.com
+          git add -A && git commit -qm "native Stockfish 19 (official, network loaded from a file) for Android, GPL v3"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sfx-android-bin
