@@ -1,0 +1,40 @@
+# Builds the full-strength native Stockfish 19 (official source) for the ZIGRAX Android app, WITHOUT the
+# network inside: the phone downloads the official network only when the user asks for deeper analysis.
+# The binaries go into the Android app (app/src/main/jniLibs/<abi>/libzxsfx*.so). Stockfish is GPL v3.
+name: Stockfish full for Android
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/sf-android-full.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Source (official Stockfish 19)
+        run: git clone -q --depth 1 --branch sf_19 https://github.com/official-stockfish/Stockfish.git sf
+      - name: Build
+        run: |
+          set -e
+          export PATH="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+          mkdir -p out/arm64-v8a out/armeabi-v7a out/x86_64 out/test
+          cd sf/src
+          NET=$(grep '#define EvalFileDefaultName' evaluate.h | sed 's/.*"\(nn-[a-z0-9]*\.nnue\)".*/\1/'); echo "NET=$NET" | tee ../../out/NET.txt
+          b() { make -s clean >/dev/null 2>&1 || true; make -j4 build ARCH=$1 COMP=$2 $3 EXTRACXXFLAGS="-DNNUE_EMBEDDING_OFF" EXTRALDFLAGS="-Wl,-z,max-page-size=16384" > /tmp/log_$1.txt 2>&1 || { tail -80 /tmp/log_$1.txt; exit 1; }; [ "$2" = ndk ] && llvm-strip stockfish; ls -la stockfish; file stockfish; }
+          b x86-64-avx2 clang && cp stockfish ../../out/test/stockfish-x86
+          b armv8-dotprod ndk COMPCXX=aarch64-linux-android26-clang++ && cp stockfish ../../out/arm64-v8a/libzxsfx_dp.so
+          b armv8 ndk COMPCXX=aarch64-linux-android26-clang++ && cp stockfish ../../out/arm64-v8a/libzxsfx.so
+          b armv7-neon ndk COMPCXX=armv7a-linux-androideabi26-clang++ && cp stockfish ../../out/armeabi-v7a/libzxsfx.so
+          b x86-64-sse41-popcnt ndk COMPCXX=x86_64-linux-android26-clang++ && cp stockfish ../../out/x86_64/libzxsfx.so
+          ls -la nn-*.nnue; cp $NET ../../out/test/; sha256sum $NET | tee -a ../../out/NET.txt; stat -c 'size %s' $NET | tee -a ../../out/NET.txt
+      - name: Check (desktop copy, network loaded from a file as on the phone)
+        run: |
+          cd out/test; NET=$(ls nn-*.nnue)
+          { printf "setoption name EvalFile value $PWD/$NET\nsetoption name Threads value 2\nuci\nisready\nposition startpos moves e2e4 e7e5\ngo nodes 400000\n"; sleep 8; } | timeout 15 ./stockfish-x86 | grep -E "id name|readyok|ERROR|bestmove|info string" | head; 
+          echo "--- without the network:"; { printf "uci\nisready\nposition startpos\ngo nodes 1000\n"; sleep 3; } | timeout 6 ./stockfish-x86 | tail -4 || true
+          rm -f $NET
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zxsfx-android
+          path: out/
