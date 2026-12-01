@@ -52,11 +52,11 @@ enum SelfTest {
           if (typeof AudioEncoder === "function") for (const c of ["mp4a.40.2", "opus"]) { try { out["a_" + c] = (await AudioEncoder.isConfigSupported({ codec: c, sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 })).supported; } catch (e) { out["a_" + c] = String(e); } }
           if (typeof VideoEncoder === "function" && typeof Mp4Muxer !== "undefined") {
             const W = 540, H = 960, mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), fastStart: "in-memory", firstTimestampBehavior: "offset", video: { codec: "avc", width: W, height: H, frameRate: 30 } });
-            let err = null; const enc = new VideoEncoder({ output: (ch, meta) => mux.addVideoChunk(ch, meta), error: e => { err = String(e); } });
+            let err = null; const enc = new VideoEncoder({ output: (ch, meta) => { try { const d = new Uint8Array(ch.byteLength); ch.copyTo(d); let m = meta; if (m && m.decoderConfig) { const dc = Object.assign({}, m.decoderConfig); if (!dc.colorSpace) delete dc.colorSpace; m = Object.assign({}, m, { decoderConfig: dc }); } mux.addVideoChunkRaw(d, ch.type, ch.timestamp, ch.duration == null ? 33333 : ch.duration, m); } catch (e) { err = String(e); } }, error: e => { err = String(e); } });
             enc.configure({ codec: "avc1.42e028", width: W, height: H, bitrate: 2e6, framerate: 30 });
             const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
             const t0 = performance.now();
-            for (let k = 0; k < 30; k++) { x.fillStyle = "hsl(" + k * 12 + ",60%,40%)"; x.fillRect(0, 0, W, H); const f = new VideoFrame(cv, { timestamp: k * 33333 }); enc.encode(f, { keyFrame: k === 0 }); f.close(); }
+            for (let k = 0; k < 30; k++) { x.fillStyle = "hsl(" + k * 12 + ",60%,40%)"; x.fillRect(0, 0, W, H); const f = new VideoFrame(cv, { timestamp: k * 33333, duration: 33333 }); enc.encode(f, { keyFrame: k === 0 }); f.close(); }
             await enc.flush(); mux.finalize();
             out.cineEncode = err || (mux.target.buffer.byteLength + " bytes in " + Math.round(performance.now() - t0) + " ms");
           }

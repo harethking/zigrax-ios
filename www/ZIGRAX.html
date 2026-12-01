@@ -20935,7 +20935,10 @@ const APP_BUILD = 69;
     const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), fastStart: "in-memory", firstTimestampBehavior: "offset",
       video: { codec: "avc", width: W, height: H, frameRate: fps }, audio: acfg ? { codec: acfg.codec === "opus" ? "opus" : "aac", sampleRate: rate, numberOfChannels: 2 } : undefined });
     let err = null;
-    const venc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => { err = e; } });
+    // Safari leaves the chunk duration empty and may give a null colour space: pass the chunks in raw with both filled in
+    const fixMeta = meta => { if (!meta || !meta.decoderConfig) return meta; const dc = Object.assign({}, meta.decoderConfig); if (!dc.colorSpace) delete dc.colorSpace; return Object.assign({}, meta, { decoderConfig: dc }); };
+    const raw = (ch, dur) => { const d = new Uint8Array(ch.byteLength); ch.copyTo(d); return [d, ch.type, ch.timestamp, ch.duration == null || !(ch.duration >= 0) ? dur : ch.duration]; };
+    const venc = new VideoEncoder({ output: (ch, meta) => { try { const [d, ty, ts, du] = raw(ch, Math.round(1e6 / fps)); muxer.addVideoChunkRaw(d, ty, ts, du, fixMeta(meta)); } catch (e) { err = e; } }, error: e => { err = e; } });
     venc.configure(vcfg);
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const ctx = cv.getContext("2d", { alpha: false });
@@ -20951,7 +20954,7 @@ const APP_BUILD = 69;
     await venc.flush(); venc.close();
     if (audio && acfg) {
       onProg(0.92, T("دمج الصوت…", "Adding the sound…"));
-      const aenc = new AudioEncoder({ output: (ch, meta) => muxer.addAudioChunk(ch, meta), error: e => { err = e; } });
+      const aenc = new AudioEncoder({ output: (ch, meta) => { try { const [d, ty, ts, du] = raw(ch, Math.round(1024 * 1e6 / rate)); muxer.addAudioChunkRaw(d, ty, ts, du, meta); } catch (e) { err = e; } }, error: e => { err = e; } });
       aenc.configure(acfg);
       const L0 = audio.getChannelData(0), R0 = audio.getChannelData(1), step = 1024;
       for (let o = 0; o < L0.length; o += step) {
