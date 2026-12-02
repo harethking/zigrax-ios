@@ -1,4 +1,4 @@
-✓ version 1.0.48 created
+✓ version 1.0.66 created
 ✓ release automatically after approval
 ✓ what's new ar-SA
 builds: 
@@ -6,9 +6,14 @@ builds:
 builds: 
 builds: 
 builds: 
-builds: 90=VALID
-✓ build 90 attached
+builds: 
+builds: 
+builds: 
+builds: 
+builds: 
+builds: 114=VALID
+✓ build 114 attached
 ✓ version added
 ✓ SENT FOR REVIEW
-version 1.0.48: {"appStoreState":"WAITING_FOR_REVIEW","appVersionState":"WAITING_FOR_REVIEW"}
-exit 0 Fri Nov 27 19:05:04 UTC 2026
+version 1.0.66: {"appStoreState":"WAITING_FOR_REVIEW","appVersionState":"WAITING_FOR_REVIEW"}
+exit 0 Wed Dec  2 16:40:18 UTC 2026
