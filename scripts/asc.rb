@@ -12,8 +12,8 @@ require "net/http"
 require "uri"
 
 APP = "6835940613"
-VERSION = "1.0.66"
-OLD_VERSION = "1.0.30"   # still in review: "swap" pulls it back and turns it into VERSION
+VERSION = "1.0.67"
+OLD_VERSION = "1.0.66"   # still in review: "swap" pulls it back and turns it into VERSION
 # App Store search keywords (max 100 characters, no spaces, no words already in the app name, no other apps' names)
 KEYWORDS = "شطرنج,chess,stockfish,ستوكفيش,ألغاز,لغز,puzzles,افتتاحيات,openings,zigrax,بطولات,مباريات,كش,ملك"
 WHATS_NEW = {
