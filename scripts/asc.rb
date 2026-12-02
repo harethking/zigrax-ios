@@ -12,26 +12,22 @@ require "net/http"
 require "uri"
 
 APP = "6835940613"
-VERSION = "1.0.48"
+VERSION = "1.0.66"
 OLD_VERSION = "1.0.30"   # still in review: "swap" pulls it back and turns it into VERSION
 # App Store search keywords (max 100 characters, no spaces, no words already in the app name, no other apps' names)
 KEYWORDS = "شطرنج,chess,stockfish,ستوكفيش,ألغاز,لغز,puzzles,افتتاحيات,openings,zigrax,بطولات,مباريات,كش,ملك"
 WHATS_NEW = {
-  "ar" => "• جديد: «مستودعاتي» — جهّز افتتاحياتك بنفسك: شجرة، تحضير، أفخاخ وتدريب
-• أكثر من 70 فخ بالافتتاحيات
-• قسم الكتب: افتح أي كتاب PDF واضغط على أي رقعة حتى تحللها، ومكتبة مرتّبة
-• كتاب «الاستراتيجية في الشطرنج» مجاني: نسخة التطبيق ونسخة PDF تنزّلها وتشاركها
-• تحليل عميق جداً بـ Stockfish وتقييم أدق للنقلات
-• المراجعة مثل chess.com: سهم أخضر للنقلة الأفضل وأحمر للعقاب
-• سحب القطع بالإصبع وأسهم الشرح بالكلك اليمين
+  "ar" => "• جديد: فيديو سينمائي لمبارياتك — قوالب ومؤثرات وموسيقى وصور اللاعبين بالمقدمة
+• تحليل عميق جداً على سيرفر ZIGRAX بمحرك Stockfish 19 الكامل
+• تحليل أسرع، وتقييم أدق للنقلات المدهشة
+• شرح صوتي بالعربية الفصحى للافتتاحيات أثناء التدريب
+• شرح كل نقلة بالتحليل وخطوط بديلة
 • تحسينات وإصلاحات",
-  "en" => "• New: My repertoires — build your own openings: tree, preparation, traps and training
-• 70+ opening traps
-• Books: open any PDF chess book and tap any diagram to analyse it, in a tidy library
-• Free book “Chess Strategy”: app edition and a PDF you can download and share
-• Very deep Stockfish analysis and more accurate move ratings
-• Game review like chess.com: green arrow for the better move, red for the punishment
-• Drag pieces, and draw arrows with right-click
+  "en" => "• New: cinematic videos of your games — templates, effects, music and player photos
+• Very deep analysis on the ZIGRAX server with the full Stockfish 19
+• Faster analysis and more accurate brilliant moves
+• Spoken Arabic explanations while training openings
+• Every move explained, with side lines
 • Improvements and fixes"
 }
 PRIVACY = "https://zigrax-legal.vercel.app/privacy-policy.html"
