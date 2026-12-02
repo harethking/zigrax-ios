@@ -17014,6 +17014,8 @@ const APP_BUILD = 75;
   // The app sends the game's positions in batches to the server (several at once); each answer is used for its
   // position as soon as it arrives, and any position the server could not do is done on the device as usual.
   const DEEP = { url: "https://zigrax-engine.vercel.app/api/analyze", on: false, map: new Map(), ask: null, stop: null, told: false, par: 4 };
+  // only inside the Android and iPhone apps for now; the web keeps the usual analysis
+  const deepOK = () => !!(window.ZXAndroid || window.ZXiOS || (window.ZXAds && !window.ZXAds.web));
   const deepSlot = () => adSlot("deep_reward") ? "deep_reward" : "puzzle_hint";
   const deepAd = () => adSlotWanted(deepSlot());
   // the analysis asks for one position: the server's answer when it has one
@@ -17095,6 +17097,7 @@ const APP_BUILD = 75;
   // called when a whole-game analysis starts
   function deepGate() {
     DEEP.on = false; DEEP.map = new Map(); DEEP.stop = null;
+    if (!deepOK()) { SFB.force = null; return Promise.resolve(true); }
     if (SFB.force) { SFB.force = null; return deepStart(); }
     if (DEEP.ask) return DEEP.ask;
     const keep = store.get("zx_deep_mode", "");
@@ -17105,6 +17108,7 @@ const APP_BUILD = 75;
   // report: which engine made this analysis, or an offer to analyse again very deep
   function deepReHtml() {
     if (anaRunning || !anaMoves.length) return "";
+    if (SFB.last !== "deep" && SFB.last !== "full" && !deepOK()) return "";
     if (SFB.last === "deep" || SFB.last === "full") return `<div class="sfxtag">🚀 ${T("حُللت بالمحرك العميق — Stockfish 19 الكامل", "Analysed with the deep engine — full Stockfish 19")}</div>`;
     return `<div class="sfxre"><div><b>🚀 ${T("تريد تحليل أعمق؟", "Want a deeper analysis?")}</b><small>${T("هذا التحليل بالمحرك الاعتيادي. أعد التحليل على سيرفر ZIGRAX بـ Stockfish 19 الكامل", "This analysis used the usual engine. Analyse again on the ZIGRAX server with the full Stockfish 19") + (deepAd() ? T(" (بعد إعلان قصير)", " (after a short ad)") : "")}.</small></div>
       <button class="primary sm" id="sfxRe">${deepAd() ? "🎬 " : ""}${T("أعد التحليل", "Analyse again")}</button></div>`;
@@ -17118,6 +17122,7 @@ const APP_BUILD = 75;
     RV.timer = setInterval(() => { if (!RV.open) { clearInterval(RV.timer); return; } rvRender(); if (!anaRunning && !SFB.busy) clearInterval(RV.timer); }, 350);
   }
   function deepSettingsHtml() {
+    if (!deepOK()) return "";
     const k = store.get("zx_deep_mode", "");
     return `<div class="sfxbox"><b>🚀 ${T("التحليل العميق جداً", "Very deep analysis")}</b>
       <div class="muted">${T("على سيرفر ZIGRAX بمحرك Stockfish 19 الكامل" + (deepAd() ? "، بعد إعلان قصير" : "") + ". يحتاج تسجيل دخول، وله حد يومي.", "On the ZIGRAX server with the full Stockfish 19" + (deepAd() ? ", after a short ad" : "") + ". Needs an account; daily limit.")}</div>
