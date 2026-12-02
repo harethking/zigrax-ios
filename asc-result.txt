@@ -1,4 +1,8 @@
-✓ version 1.0.66 created
+1.0.66: WAITING_FOR_REVIEW
+✓ review of 1.0.66 cancelled (WAITING_FOR_REVIEW)
+state WAITING_FOR_REVIEW
+state DEVELOPER_REJECTED
+✓ 1.0.66 renamed to 1.0.67
 ✓ release automatically after approval
 ✓ what's new ar-SA
 builds: 
@@ -6,14 +10,9 @@ builds:
 builds: 
 builds: 
 builds: 
-builds: 
-builds: 
-builds: 
-builds: 
-builds: 
-builds: 114=VALID
-✓ build 114 attached
+builds: 118=VALID
+✓ build 118 attached
 ✓ version added
 ✓ SENT FOR REVIEW
-version 1.0.66: {"appStoreState":"WAITING_FOR_REVIEW","appVersionState":"WAITING_FOR_REVIEW"}
-exit 0 Wed Dec  2 16:40:18 UTC 2026
+version 1.0.67: {"appStoreState":"WAITING_FOR_REVIEW","appVersionState":"WAITING_FOR_REVIEW"}
+exit 0 Wed Dec  2 17:09:57 UTC 2026
