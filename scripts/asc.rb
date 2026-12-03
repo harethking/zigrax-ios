@@ -180,7 +180,7 @@ when "setup"
   ar2 = api("GET", "/v1/appInfos/#{info['id']}/ageRatingDeclaration")
   puts "age rating now: #{ar2.dig('data', 'attributes').to_json}" unless ar2["error"]
 when "status"
-  all("/v1/apps/#{APP}/appStoreVersions?limit=5").each { |v| puts "#{v.dig('attributes', 'versionString')}: #{v.dig('attributes', 'appStoreState')}" }
+  all("/v1/apps/#{APP}/appStoreVersions?filter[versionString]=#{OLD_VERSION},#{VERSION}").each { |v| puts "#{v.dig('attributes', 'versionString')}: #{v.dig('attributes', 'appStoreState')}" }
 when "release", "swap"
   # 0. swap: cancel the review of OLD_VERSION and rename that version to VERSION (Apple allows one version in progress)
   if ARGV[0] == "swap" && !version
