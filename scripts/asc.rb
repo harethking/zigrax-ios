@@ -12,23 +12,25 @@ require "net/http"
 require "uri"
 
 APP = "6835940613"
-VERSION = "1.0.67"
-OLD_VERSION = "1.0.66"   # still in review: "swap" pulls it back and turns it into VERSION
+VERSION = "1.0.68"
+OLD_VERSION = "1.0.67"   # still in review: "swap" pulls it back and turns it into VERSION
 # App Store search keywords (max 100 characters, no spaces, no words already in the app name, no other apps' names)
 KEYWORDS = "شطرنج,chess,stockfish,ستوكفيش,ألغاز,لغز,puzzles,افتتاحيات,openings,zigrax,بطولات,مباريات,كش,ملك"
 WHATS_NEW = {
-  "ar" => "• جديد: فيديو سينمائي لمبارياتك — قوالب ومؤثرات وموسيقى وصور اللاعبين بالمقدمة
-• تحليل عميق جداً على سيرفر ZIGRAX بمحرك Stockfish 19 الكامل
-• تحليل أسرع، وتقييم أدق للنقلات المدهشة
-• شرح صوتي بالعربية الفصحى للافتتاحيات أثناء التدريب
-• شرح كل نقلة بالتحليل وخطوط بديلة
-• تحسينات وإصلاحات",
-  "en" => "• New: cinematic videos of your games — templates, effects, music and player photos
-• Very deep analysis on the ZIGRAX server with the full Stockfish 19
-• Faster analysis and more accurate brilliant moves
-• Spoken Arabic explanations while training openings
-• Every move explained, with side lines
-• Improvements and fixes"
+  "ar" => "• قارئ رقعات الكتب الجديد: أدق وأسرع بكثير ويعمل على جهازك
+• شرح صوتي لكل نقلة وكل تفريع بالافتتاحيات، واسم التفريع فوق الرقعة
+• تدريب ذكي: النقلة اللي تغلط بيها ترجعلك أكثر، والبداية اللي تعرفها تنقفز
+• تقييم النقلات في مستودعاتي
+• النقلات المدهشة حسب عمق التحليل
+• فيديو المباراة: منظور الأبيض أو الأسود، ورمز كتاب لنقلات النظرية
+• قطع زيكراكس أوضح، وإصلاح تجمّد اللعبة عند ترقية البيدق",
+  "en" => "• New book diagram reader: far more accurate and faster, right on your phone
+• Spoken explanations for every move and line in the openings, with the line's name above the board
+• Smart training: moves you miss come back more often, and the start you know is skipped
+• Move ratings in My repertoires
+• Brilliant moves by analysis depth
+• Game video: white's or black's view, and a book icon for theory moves
+• Clearer ZIGRAX pieces, and no more freeze after a pawn promotes"
 }
 PRIVACY = "https://zigrax-legal.vercel.app/privacy-policy.html"
 SUBTITLE = "تحليل وألغاز وافتتاحيات"
