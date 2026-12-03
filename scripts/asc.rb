@@ -217,7 +217,7 @@ when "release", "swap"
   bd = nil
   70.times do
     bs = all("/v1/builds?filter[app]=#{APP}&filter[preReleaseVersion.version]=#{VERSION}&sort=-uploadedDate&limit=5")
-    bd = bs.find { |b| b.dig("attributes", "processingState") == "VALID" }
+    bd = bs.first if bs.first && bs.first.dig("attributes", "processingState") == "VALID"   # the newest upload only
     puts "builds: #{bs.map { |b| "#{b.dig('attributes', 'version')}=#{b.dig('attributes', 'processingState')}" }.join(', ')}"
     break if bd || bs.any? { |b| %w[FAILED INVALID].include?(b.dig("attributes", "processingState")) }
     sleep 30
