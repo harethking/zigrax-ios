@@ -9478,6 +9478,11 @@ const APP_BUILD = 80;
     if (!hz.move(u)) return false;
     const fen1 = hz.fen(), after = hangLoss(fen1);
     if (after - captured < 2 || after <= before) return false;
+    {
+      const bd1 = parseBoard(fen1); hz.setFen(fen1); let take = null, tv = 0;
+      for (const r of hz.legal()) { const vic = bd1[sqIndex(r.slice(2, 4))]; if (!vic) continue; const v = PVAL[vic.toLowerCase()]; if (v > tv && v < 100) { tv = v; take = r; } }
+      if (take) { hz.setFen(fen1); hz.move(take); const f2 = hz.fen(), back = hangLoss(f2); if (matBal(f2, moverWhite) + back >= matBal(fen0, moverWhite) - 1) return false; }
+    }
     // won back at once? walk the engine's best line after the move (4 plies)
     const b = ana[i + 1], pv = b && b.pv ? b.pv.slice(0, 4) : [];
     if (!lite && pv.length >= 2) {
