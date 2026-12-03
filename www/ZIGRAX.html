@@ -20066,6 +20066,7 @@ const APP_BUILD = 80;
       for (let xx = 0; xx < w; xx++) { const p = (yy * w + xx) * 4; r += d[p] * 0.3 + d[p + 1] * 0.59 + d[p + 2] * 0.11; I[(yy + 1) * W1 + xx + 1] = I[yy * W1 + xx + 1] + r; } }
     const box = (x0, y0, x1, y1) => { x0 = x0 < 0 ? 0 : x0 > w ? w : x0 | 0; x1 = x1 < 0 ? 0 : x1 > w ? w : x1 | 0; y0 = y0 < 0 ? 0 : y0 > h ? h : y0 | 0; y1 = y1 < 0 ? 0 : y1 > h ? h : y1 | 0;
       const a = (x1 - x0) * (y1 - y0); return a > 0 ? (I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0]) / a : 0; };
+    integ.lastBox = box;
     const q = new Float64Array(64);
     return (X, Y, S) => { const cs = S / 8, p = cs * 0.2, o = cs * 0.07; let A = 0, B = 0;
       for (let n = 0; n < 64; n++) { const x = X + (n & 7) * cs, y = Y + (n >> 3) * cs;
@@ -20076,6 +20077,16 @@ const APP_BUILD = 80;
       A /= 32; B /= 32; const between = (A - B) * (A - B); if (between < 120) return 0;
       let within = 0; for (let n = 0; n < 64; n++) { const m = ((n >> 3) + (n & 7)) & 1 ? B : A; within += (q[n] - m) * (q[n] - m); }
       return between / (within / 64 + 20); };
+  }
+  // how much a dark frame line runs exactly along the four edges of (X, Y, S): darker than the bands half a square
+  // inside and a third of a square outside. Diagrams drawn with a frame then sit exactly on their own board.
+  function frameScore(lum, X, Y, S) {
+    const cs = S / 8, t = Math.max(1, S / 180), dk = (x0, y0, x1, y1) => 255 - lum(x0, y0, x1, y1);
+    const side = (inA, outA) => { const e = dk(...inA(0)), i = dk(...inA(cs * 0.5)), o = dk(...outA(cs * 0.33)); return e - (i + o) / 2; };
+    const L = d => [X - t + d, Y, X + t + d, Y + S], R = d => [X + S - t - d, Y, X + S + t - d, Y + S], T = d => [X, Y - t + d, X + S, Y + t + d], B = d => [X, Y + S - t - d, X + S, Y + S + t - d];
+    const Lo = d => [X - t - d, Y, X + t - d, Y + S], Ro = d => [X + S - t + d, Y, X + S + t + d, Y + S], To = d => [X, Y - t - d, X + S, Y + t - d], Bo = d => [X, Y + S - t + d, X + S, Y + S + t + d];
+    const v = [side(L, Lo), side(R, Ro), side(T, To), side(B, Bo)];
+    return Math.max(0, (v[0] + v[1] + v[2] + v[3]) / 4) / 255;
   }
   // climb the score from a start, steps from big to small, staying near the start
   function climb(score, X, Y, S, st0, lim) {
@@ -20095,25 +20106,41 @@ const APP_BUILD = 80;
     for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { let r = 0, g = 0, b = 0;
       for (let yy = 0; yy < f; yy++) for (let xx = 0; xx < f; xx++) { const p = ((y * f + yy) * w + x * f + xx) * 4; r += d[p]; g += d[p + 1]; b += d[p + 2]; }
       const o = (y * sw + x) * 4, n = f * f; sd[o] = r / n; sd[o + 1] = g / n; sd[o + 2] = b / n; }
-    const small = integ(sd, sw, sh), full = integ(d, w, h), mn = Math.min(sw, sh);
-    // 1. coarse grid: keep the best few separate candidates
+    const small = integ(sd, sw, sh), full = integ(d, w, h), lum = integ.lastBox, mn = Math.min(sw, sh);
+    // 1. coarse grid: every place that looks like a board; then the best one of each separate place on the page
+    //    (1.0.68: a strong board no longer crowds the others out, so every diagram of a page is found)
     let C = [];
     for (let S = mn; S >= Math.max(24, mn * 0.2); S -= Math.max(1, S * 0.04)) { const st = Math.max(1, S / 16);
       for (let Y = 0; Y + S <= sh + 0.01; Y += st) for (let X = 0; X + S <= sw + 0.01; X += st) {
-        const s = small(X, Y, S); if (s < 0.6) continue;
-        let hit = false;
-        for (const c of C) if (Math.abs(c.X - X) < c.S / 20 + 1 && Math.abs(c.Y - Y) < c.S / 20 + 1 && Math.abs(c.S - S) < c.S / 12 + 1) { hit = true; if (s > c.s) { c.s = s; c.X = X; c.Y = Y; c.S = S; } break; }
-        if (!hit) { C.push({ s, X, Y, S }); if (C.length > 400) { C.sort((a, b) => b.s - a.s); C.length = 150; } } } }
+        const s = small(X, Y, S); if (s >= 0.6) C.push({ s, X, Y, S }); } }
+    C.sort((a, b) => b.s - a.s);
+    const ov = (a, b) => { const ix = Math.max(0, Math.min(a.X + a.S, b.X + b.S) - Math.max(a.X, b.X)), iy = Math.max(0, Math.min(a.Y + a.S, b.Y + b.S) - Math.max(a.Y, b.Y)); return ix * iy / Math.min(a.S * a.S, b.S * b.S); };
+    // up to 5 different placements of each place (a rank or a file off may score best before climbing), 70 in all
+    const D = []; for (const c of C) {
+      if (D.some(d => Math.abs(d.X - c.X) < c.S / 10 && Math.abs(d.Y - c.Y) < c.S / 10 && Math.abs(d.S - c.S) < c.S / 10)) continue;
+      if (D.filter(d => ov(c, d) > 0.4).length >= 5) continue;
+      D.push(c); if (D.length >= 70) break; }
     // 2. climb each candidate on the small copy, keep real boards that don't overlap
-    C.sort((a, b) => b.s - a.s); C = C.slice(0, 60).map(c => climb(small, c.X, c.Y, c.S, c.S / 32, c.S / 12)).filter(c => c.s >= 3).sort((a, b) => b.s - a.s);
+    C = D.map(c => climb(small, c.X, c.Y, c.S, c.S / 32, c.S / 6)).filter(c => c.s >= 3).sort((a, b) => b.s - a.s);
     const keep = [];
     for (const c of C) {
-      if (keep.some(k => c.X < k.X + k.S && k.X < c.X + c.S && c.Y < k.Y + k.S && k.Y < c.Y + c.S)) continue;
-      keep.push(c); if (keep.length >= 6) break;
+      if (keep.some(k => ov(c, k) > 0.15)) continue;
+      keep.push(c); if (keep.length >= 8) break;
     }
-    // 3. exact place on the full copy
-    for (const c of keep) { const r = climb(full, c.X * f, c.Y * f, c.S * f, f, f * 2); out.push({ x: r.X, y: r.Y, size: r.S, score: r.s }); }
-    out.sort((a, b) => a.y - b.y || a.x - b.x);
+    // 3. exact place on the full copy: every shift up to more than half a square and every size near it is tried,
+    //    so the frame sits on the board's own edge (not a rank or a file off, not over the coordinates)
+    for (const c of keep) {
+      const X0 = c.X * f, Y0 = c.Y * f, S0 = c.S * f, cs = S0 / 8, st = Math.max(1, cs / 10);
+      let best = { s: -1, X: X0, Y: Y0, S: S0 };
+      for (let z = 0.88; z <= 1.121; z += 0.015) { const S = S0 * z;
+        for (let dy = -1.3 * cs; dy <= 1.3 * cs; dy += st) for (let dx = -1.3 * cs; dx <= 1.3 * cs; dx += st) {
+          const X = X0 + dx + (S0 - S) / 2, Y = Y0 + dy + (S0 - S) / 2; if (X < 0 || Y < 0 || X + S > w || Y + S > h) continue;
+          const v = full(X, Y, S) + 60 * frameScore(lum, X, Y, S); if (v > best.s) best = { s: v, X, Y, S }; } }
+      const fs = (X, Y, S) => full(X, Y, S) + 60 * frameScore(lum, X, Y, S);
+      const r = climb(fs, best.X, best.Y, best.S, Math.max(1, cs / 16), cs / 6);
+      out.push({ x: r.X, y: r.Y, size: r.S, score: r.s });
+    }
+    out.sort((a, b) => Math.abs(a.y - b.y) < Math.min(a.size, b.size) / 4 ? a.x - b.x : a.y - b.y);   // rows, then left to right
     postMessage({ id, out });
   };
   `;
