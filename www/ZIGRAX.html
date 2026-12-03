@@ -20297,8 +20297,8 @@ const APP_BUILD = 80;
     if (!on) { if (el) { el.remove(); if (ADS.nat === "book_native" || ADS.nat === "analysis_load") adNativeHide(); } return; }
     if (el) return;
     el = document.createElement("div"); el.id = "bkLoad"; el.className = "bkload";
-    el.innerHTML = `<div class="bkloadc"><div class="spin"></div><b>🤖 ${T("جاري قراءة الرقعة بالذكاء الاصطناعي…", "Reading the diagram with AI…")}</b>
-      <div class="muted" style="font-size:12px;margin-top:4px">${T("نتأكد من كل مربع ومن قواعد الشطرنج — ثواني وتنفتح", "Checking every square and the rules of chess — a few seconds")}</div>${adBoxHtml("bkAd", 250)}</div>`;
+    el.innerHTML = `<div class="bkloadc"><div class="spin"></div><b>🔍 ${T("جاري قراءة الرقعة…", "Reading the diagram…")}</b>
+      <div class="muted" style="font-size:12px;margin-top:4px">${T("نقرأ كل مربع 9 مرات، نتأكد من لون كل قطعة ومن قواعد الشطرنج — ثواني وتنفتح", "Each square read 9 times, every piece colour and the rules of chess checked — a few seconds")}</div>${adBoxHtml("bkAd", 250)}</div>`;
     document.body.appendChild(el);
     try { adBox("book_native", "bkAd"); } catch (e) {}
   }
@@ -20388,10 +20388,10 @@ const APP_BUILD = 80;
     if (BK.busy || BK.adBusy) return false;
     if (!quiet && !(await bkGate())) return false;
     BK.busy = true;
-    if (!quiet) toast(T("جاري قراءة الرقعة…", "Reading the diagram…"));
+    const tRead = Date.now(); if (!quiet) bkLoadCard(true);
     let r; try { const pn = n || +c.closest(".bkpage").dataset.n; r = (b.fen && { board: b.fen.split(" ")[0], fen: b.fen }) || (ZX_BOOK_AI && (b.exact || !quiet) && await bkReadAI(pn, c, b, quiet)) || await bkReadBest(pn, c, b);
       if (r && !r.fen && !bkKings(r.board).ok) { const alt = r.ai ? await bkReadHi(pn, c, b) : (ZX_BOOK_AI && !quiet ? await bkReadAI(pn, c, b, quiet) : null); if (alt && bkKings(alt.board).ok) r = alt; }
-    } finally { BK.busy = false; bkLoadCard(false); }
+    } finally { if (!quiet) { const w = 7000 - (Date.now() - tRead); if (w > 0) await new Promise(z => setTimeout(z, w)); } BK.busy = false; bkLoadCard(false); }
     if (!r || !r.board) { if (!quiet) toast(T("ما كدرت أقرأ هالرقعة.", "Could not read this diagram.")); return false; }
     zxT("books", "diagram", r.board.split("/")[0]);
     { const w = bkWhere(); BK.ret = { hash: BK.hash, n: w ? w.n : (n || 1), f: w ? w.f : 0, name: BK.name }; bkSavePos(); bkRetChip(); }
@@ -23561,12 +23561,13 @@ If you want to offset all timestamps of a track such that the first one is zero,
     const t = document.createElement("canvas"); t.width = t.height = 32;
     const tx = t.getContext("2d", { willReadFrequently: true }); tx.imageSmoothingEnabled = true; tx.imageSmoothingQuality = "high";
     const cs = bx.size / 8, P = [];
-    const shifts = [[0, 0, 1], [0.035, 0, 1], [-0.035, 0, 1], [0, 0.035, 1], [0, -0.035, 1]];
+    const shifts = [[0, 0, 1], [0.035, 0, 1], [-0.035, 0, 1], [0, 0.035, 1], [0, -0.035, 1], [0, 0, 1.06], [0, 0, 0.94], [0.025, 0.025, 1.03], [-0.025, -0.025, 0.97]];
     for (let s = 0; s < 64; s++) {
       const r = s >> 3, f = s & 7, acc = new Float32Array(13);
-      const one = (dx, dy) => {
+      const one = (dx, dy, z) => {
+        z = z || 1; const w = cs * z, o = (cs - w) / 2;
         tx.fillStyle = "#fff"; tx.fillRect(0, 0, 32, 32);
-        tx.drawImage(cv, bx.x + (f + dx) * cs, bx.y + (r + dy) * cs, cs, cs, 0, 0, 32, 32);
+        tx.drawImage(cv, bx.x + (f + dx) * cs + o, bx.y + (r + dy) * cs + o, w, w, 0, 0, 32, 32);
         const d = tx.getImageData(0, 0, 32, 32).data, px = new Float32Array(1024);
         for (let i = 0; i < 1024; i++) px[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
         return classify(px);
@@ -23576,19 +23577,30 @@ If you want to offset all timestamps of a track such that the first one is zero,
       { tx.fillStyle = "#fff"; tx.fillRect(0, 0, 32, 32); tx.drawImage(cv, bx.x + f * cs, bx.y + r * cs, cs, cs, 0, 0, 32, 32);
         const d = tx.getImageData(4, 4, 24, 24).data; let mn = 255, mxv = 0, sm = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; sm += v; if (v < mn) mn = v; if (v > mxv) mxv = v; }
         if (mxv - mn < 18 && sm / 576 > 170) { acc[0] = 1; P.push(acc); continue; } }
-      const p0 = one(0, 0); let mx = 0; for (let i = 0; i < 13; i++) if (p0[i] > mx) mx = p0[i];
-      if (mx >= 0.9) { for (let i = 0; i < 13; i++) acc[i] = p0[i]; }
-      else for (const [dx, dy] of shifts) { const p = dx || dy ? one(dx, dy) : p0; for (let i = 0; i < 13; i++) acc[i] += p[i] / shifts.length; }
+      // every square with ink is read 9 times (small shifts and sizes) and the votes are averaged
+      for (const [dx, dy, z] of shifts) { const p = one(dx, dy, z); for (let i = 0; i < 13; i++) acc[i] += p[i] / shifts.length; }
       P.push(acc);
     }
     return P;
   }
   // chess rules on the 64 guesses: change the fewest, least sure squares until the position is possible
   function settle(P) {
-    const lab = P.map(p => { let b = 0; for (let i = 1; i < 13; i++) if (p[i] > p[b]) b = i; return b; });
+    // colour first: white (P..K) or black (p..k) by the whole probability of each colour, then the type inside it.
+    // A piece is never turned into the other colour just because one type of the other colour scored a little higher.
+    const lab = P.map(p => {
+      let w = 0, k = 0; for (let i = 1; i <= 6; i++) { w += p[i]; k += p[i + 6]; }
+      if (p[0] >= w && p[0] >= k) return 0;
+      const o = w >= k ? 0 : 6; let b = 1 + o; for (let i = 2 + o; i <= 6 + o; i++) if (p[i] > p[b]) b = i; return b;
+    });
+    const colOf = c => c === 0 ? 0 : c <= 6 ? 1 : 2;
     const lp = (s, c) => Math.log(P[s][c] + 1e-6);
-    const next = (s, bad) => { let b = -1; for (let c = 0; c < 13; c++) if (!bad.includes(c) && (b < 0 || P[s][c] > P[s][b])) b = c; return b; };
-    for (let round = 0; round < 6; round++) {
+    // the next best reading of a square: same colour first (or empty), the other colour only if far more likely
+    const next = (s, bad) => {
+      const cur = colOf(lab[s]); let b = -1, bo = -1;
+      for (let c = 0; c < 13; c++) { if (bad.includes(c)) continue; if (colOf(c) === cur || c === 0) { if (b < 0 || P[s][c] > P[s][b]) b = c; } else if (bo < 0 || P[s][c] > P[s][bo]) bo = c; }
+      return b < 0 || (bo >= 0 && P[s][bo] > P[s][b] * 4) ? bo : b;
+    };
+    for (let round = 0; round < 10; round++) {
       let changed = false;
       // pawns never stand on the first or last rank
       for (let s = 0; s < 64; s++) if ((s >> 3 === 0 || s >> 3 === 7) && (lab[s] === 1 || lab[s] === 7)) { lab[s] = next(s, [1, 7]); changed = true; }
@@ -23608,6 +23620,22 @@ If you want to offset all timestamps of a track such that the first one is zero,
         let all = 0; for (let s = 0; s < 64; s++) if (lab[s] && (lab[s] <= 6) === w) all++;
         if (all > 16) { const ss = []; for (let s = 0; s < 64; s++) if (lab[s] && (lab[s] <= 6) === w && lab[s] !== 6 && lab[s] !== 12) ss.push(s); ss.sort((a, b) => P[a][lab[a]] - P[b][lab[b]]); for (const s of ss.slice(0, all - 16)) { lab[s] = 0; changed = true; } }
       }
+      // bishops: two of one colour on the same square colour need a promoted pawn
+      for (const w of [true, false]) {
+        const B = w ? 3 : 9, P0 = w ? 1 : 7, pawns = lab.filter(x => x === P0).length, sqc = [0, 0];
+        for (let s = 0; s < 64; s++) if (lab[s] === B) sqc[((s >> 3) + (s & 7)) & 1]++;
+        const need = Math.max(0, sqc[0] - 1) + Math.max(0, sqc[1] - 1);
+        if (need > 8 - pawns) { const ss = []; for (let s = 0; s < 64; s++) if (lab[s] === B) ss.push(s); ss.sort((a, b) => P[a][B] - P[b][B]); lab[ss[0]] = next(ss[0], [B]); changed = true; }
+      }
+      // doubled pawns need captures: pawns stacked on files can't outnumber the pieces the other side has lost
+      for (const w of [true, false]) {
+        const P0 = w ? 1 : 7, files = new Array(8).fill(0); for (let s = 0; s < 64; s++) if (lab[s] === P0) files[s & 7]++;
+        const caps = files.reduce((a, n) => a + Math.max(0, n - 1), 0), theirs = lab.filter(x => x && (x <= 6) !== w).length;
+        if (caps > 16 - theirs || files.some(n => n > 6)) { const ss = []; for (let s = 0; s < 64; s++) if (lab[s] === P0 && files[s & 7] > 1) ss.push(s); ss.sort((a, b) => P[a][P0] - P[b][P0]); if (ss.length) { lab[ss[0]] = next(ss[0], [P0]); changed = true; } }
+      }
+      // both kings can't be in check at once: the least sure piece giving check is read again
+      { const att = checkers(lab, 6).concat(checkers(lab, 12));
+        if (checkers(lab, 6).length && checkers(lab, 12).length) { att.sort((a, b) => P[a][lab[a]] - P[b][lab[b]]); lab[att[0]] = next(att[0], [lab[att[0]]]); changed = true; } }
       // the two kings never stand next to each other
       const kw = lab.indexOf(6), kb = lab.indexOf(12);
       if (kw >= 0 && kb >= 0 && Math.abs((kw >> 3) - (kb >> 3)) <= 1 && Math.abs((kw & 7) - (kb & 7)) <= 1) {
@@ -23618,6 +23646,21 @@ If you want to offset all timestamps of a track such that the first one is zero,
       if (!changed) break;
     }
     return lab;
+  }
+  // the squares of the pieces giving check to the king K (6 = white king, 12 = black king)
+  function checkers(lab, K) {
+    const ks = lab.indexOf(K); if (ks < 0) return [];
+    const enemy = c => c && (K === 6 ? c > 6 : c <= 6), typ = c => c > 6 ? c - 6 : c, out = [], kr = ks >> 3, kf = ks & 7;
+    const at = (r, f) => r >= 0 && r < 8 && f >= 0 && f < 8 ? r * 8 + f : -1;
+    // board index 0 = a8 (top): white pawns attack upwards (smaller r)
+    for (const [dr, df] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const s = at(kr + dr, kf + df); if (s >= 0 && enemy(lab[s]) && typ(lab[s]) === 1 && ((K === 12 && dr === 1) || (K === 6 && dr === -1))) out.push(s); }
+    for (const [dr, df] of [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]) { const s = at(kr + dr, kf + df); if (s >= 0 && enemy(lab[s]) && typ(lab[s]) === 2) out.push(s); }
+    for (const [dr, df] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      for (let k = 1; k < 8; k++) { const s = at(kr + dr * k, kf + df * k); if (s < 0) break; const c = lab[s]; if (!c) continue;
+        if (enemy(c)) { const t = typ(c), diag = dr && df; if (t === 5 || (t === 3 && diag) || (t === 4 && !diag)) out.push(s); }
+        break; }
+    }
+    return out;
   }
   function fenOf(lab) {
     const rows = [];
