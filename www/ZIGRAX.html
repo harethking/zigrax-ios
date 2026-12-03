@@ -11145,7 +11145,9 @@ const APP_BUILD = 80;
   const OPV = { q: Promise.resolve(), busy: 0, a: null, gen: 0, urls: {}, z: null };
   try { OPV.urls = JSON.parse(localStorage.getItem("zx_opv_urls3") || "{}") || {}; localStorage.removeItem("zx_opv_urls"); localStorage.removeItem("zx_opv_urls2"); } catch (e) {}
   document.addEventListener("visibilitychange", () => { if (document.hidden) { try { opvStop(); } catch (e) {} } });
-  const opvOn = () => store.get("zx_op_voice", true) !== false;
+  const OPV_SOON = true;   // the spoken explanation comes later: off for everybody until then
+  const opvOn = () => !OPV_SOON && store.get("zx_op_voice", true) !== false;
+  const opvSoon = () => toast("🔊 " + T("الشرح الصوتي لكل نقلة وكل تفريع — قريباً", "Spoken explanation for every move and line — coming soon"));
   const OPV_P = { K: "الملك", Q: "الوزير", R: "القلعة", B: "الفيل", N: "الحصان" };
   const OPV_F = { a: "إيه", b: "بي", c: "سي", d: "دي", e: "إي", f: "إف", g: "جي", h: "إتش" };
   const OPV_R = ["", "واحد", "اثنين", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية"];
@@ -11468,7 +11470,7 @@ const APP_BUILD = 80;
     const mastered = lines.filter(l => lineState(l.id).box >= 5).length;
     setPosition([]); OP.ob.flipped = learnerSide(null) === "b"; drawKeep({}); OP.ob.arrows([]);
     setStatus("🧠 التدريب الذكي — جلسة قصيرة (حوالي 5 دقائق)");
-    controls([["ابدأ الجلسة", () => startDrill(drillQueue()), true]]);
+    controls([["ابدأ بدون صوت", () => startDrill(drillQueue()), true], ["🔊 مع الشرح الصوتي · " + T("قريباً", "soon"), opvSoon]]);
     $("opPanel").innerHTML = `<h3>🧠 تدريب ذكي بالتكرار المتباعد</h3>
       <div class="stats"><div class="stat"><div class="v">${due}</div><div class="k">مستحق للمراجعة</div></div>
       <div class="stat"><div class="v">${fresh}</div><div class="k">خطوط جديدة</div></div>
@@ -11556,7 +11558,7 @@ const APP_BUILD = 80;
     opLogRender(opKeyOf(l), l.ucis.slice(0, c.k));
     renderDrillPanel();
     const finishAny = (p, sk) => c.task.kind === "full" ? finishDrillLine(p, sk) : finishSubTask(p, sk);
-    controls(guided ? [["تخطي الخط", () => finishAny(false, true)], [opvOn() ? "🔊 الصوت" : "🔇 الصوت", () => { store.set("zx_op_voice", !opvOn()); if (!opvOn()) opvStop(); toast(opvOn() ? T("🔊 الشرح الصوتي يشتغل", "🔊 Voice on") : T("🔇 الشرح الصوتي مطفي", "🔇 Voice off")); testDrillLine(); }]]
+    controls(guided ? [["تخطي الخط", () => finishAny(false, true)], ["🔊 " + T("الصوت · قريباً", "Voice · soon"), opvSoon]]
                     : [[adSlotWanted(ADS.cfg && ADS.cfg.slots && ADS.cfg.slots.opening_hint ? "opening_hint" : "puzzle_hint") ? "📺 تلميح" : "💡 تلميح", () => opHintAd()], ["تخطي", () => finishAny(false, true)]]);
     $("opInfo").innerHTML = guided
       ? `<span style="color:var(--muted)">➜ <b>مرور مع الأسهم:</b> اتبع السهم الأخضر والعب نقلات ${side === "w" ? "الأبيض" : "الأسود"}. ركّز على الفكرة.</span>`
