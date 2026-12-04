@@ -9484,9 +9484,9 @@ const APP_BUILD = 81;
       sacOk = !prevSame;
       hz.setFen(fen0); hz.move(u);
     }
-    if (!sacOk && after - captured >= 2) {
+    if (!sacOk && after >= 2) {
       const mv = bd[sqIndex(u.slice(0, 2))], mvv = mv ? PVAL[mv.toLowerCase()] : 0;
-      if (mvv >= 3 && mvv < 100) { hz.setFen(fen1); sacOk = hz.legal().some(r => r.slice(2, 4) === u.slice(2, 4)); }
+      if (mvv >= 3 && mvv < 100 && mvv - captured >= 2) { hz.setFen(fen1); sacOk = hz.legal().some(r => r.slice(2, 4) === u.slice(2, 4)); }
     }
     if (!sacOk) return false;
     {
@@ -9986,7 +9986,11 @@ const APP_BUILD = 81;
     const cand = [];
     for (let i = 0; i < anaMoves.length; i++) {
       const c = classify(i);
-      if (c && (BAD.has(c.cls) || c.cls === "great" || c.cls === "brilliant")) cand.push({ i, r: REF_RANK[c.cls] != null ? REF_RANK[c.cls] : 6 });
+      if (c && (BAD.has(c.cls) || c.cls === "great" || c.cls === "brilliant" || c.cls === "good")) {
+        let r = REF_RANK[c.cls] != null ? REF_RANK[c.cls] : 6;
+        if ((c.cls === "good" || c.cls === "inaccuracy" || c.cls === "mistake") && ana[i + 1] && winPct(-cpEq(ana[i + 1].score)) >= 35) { try { if (isSacrifice(i, true)) r = 0.5; } catch (e) {} }
+        if (r < 6) cand.push({ i, r });
+      }
     }
     resetClassCache();
     cand.sort((a, b) => a.r - b.r || a.i - b.i);
