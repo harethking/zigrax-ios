@@ -12,25 +12,25 @@ require "net/http"
 require "uri"
 
 APP = "6835940613"
-VERSION = "1.0.68"
-OLD_VERSION = "1.0.67"   # still in review: "swap" pulls it back and turns it into VERSION
+VERSION = "1.0.73"
+OLD_VERSION = "1.0.68"   # still in review: "swap" pulls it back and turns it into VERSION
 # App Store search keywords (max 100 characters, no spaces, no words already in the app name, no other apps' names)
 KEYWORDS = "شطرنج,chess,stockfish,ستوكفيش,ألغاز,لغز,puzzles,افتتاحيات,openings,zigrax,بطولات,مباريات,كش,ملك"
 WHATS_NEW = {
-  "ar" => "• قارئ رقعات الكتب الجديد: أدق وأسرع بكثير ويعمل على جهازك
-• شرح صوتي لكل نقلة وكل تفريع بالافتتاحيات، واسم التفريع فوق الرقعة
-• تدريب ذكي: النقلة اللي تغلط بيها ترجعلك أكثر، والبداية اللي تعرفها تنقفز
-• تقييم النقلات في مستودعاتي
-• النقلات المدهشة حسب عمق التحليل
-• فيديو المباراة: منظور الأبيض أو الأسود، ورمز كتاب لنقلات النظرية
-• قطع زيكراكس أوضح، وإصلاح تجمّد اللعبة عند ترقية البيدق",
-  "en" => "• New book diagram reader: far more accurate and faster, right on your phone
-• Spoken explanations for every move and line in the openings, with the line's name above the board
-• Smart training: moves you miss come back more often, and the start you know is skipped
-• Move ratings in My repertoires
-• Brilliant moves by analysis depth
-• Game video: white's or black's view, and a book icon for theory moves
-• Clearer ZIGRAX pieces, and no more freeze after a pawn promotes"
+  "ar" => "• البطولات العالمية مباشر: تابع مباريات البطولات الكبيرة نقلة بنقلة مع تقييم عميق وأفضل 3 نقلات
+• أفضل 3 نقلات بأسهم على رقعة التحليل
+• تحليل المباريات صار على سيرفرين سوية وأسرع، بثلاث مستويات: سريع وقوي وعميق جداً
+• زر التراجع عن نقلة باللعب ضد زيكراكس
+• مستودعاتك تنحفظ بحسابك وتطلع على كل أجهزتك
+• فيديو المباراة: مؤثرات لكل نقلة ومخرج تلقائي، ويتسوى على السيرفر أسرع
+• كشف أدق للنقلات المدهشة (Brilliant)",
+  "en" => "• Live world events: follow top tournaments move by move with a deep evaluation and the 3 best moves
+• The 3 best moves as arrows on the analysis board
+• Game analysis on two servers at once, faster, in three levels: fast, strong and very deep
+• Take back a move when playing ZIGRAX
+• Your repertoires are saved to your account and show up on all your devices
+• Game video: effects for every move and an automatic director, made faster on the server
+• More accurate brilliant moves"
 }
 PRIVACY = "https://zigrax-legal.vercel.app/privacy-policy.html"
 SUBTITLE = "تحليل وألغاز وافتتاحيات"
