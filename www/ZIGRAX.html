@@ -1422,6 +1422,7 @@ body.pset-ext #optPieces{opacity:.45;pointer-events:none}
     <button id="tabDeep" data-page="deep"><i>🧠</i><span>التحليل المعمق</span></button>
     <button id="tabGames" data-page="games"><i>🗂️</i><span>مبارياتي</span></button>
     <button id="tabVideo" data-noi18n><i>🎬</i><span id="tabVideoT">إنشاء فيديو</span><em class="nbadge" id="tabVideoN">جديد</em></button>
+    <button id="tabSub" data-noi18n hidden><i>⭐</i><span id="tabSubT">الاشتراك</span></button>
     <div class="dgrp">التدريب</div>
     <button id="tabOpenings" data-page="openings"><i>📖</i><span>الافتتاحيات</span></button>
     <button id="tabPuzzles" data-page="puzzles"><i>🧩</i><span>الألغاز</span></button>
@@ -10752,7 +10753,59 @@ const APP_BUILD = 83;
   }
   // raw server status/code, shown under auth errors so a support report can name the exact cause
   const techTail = e => (e && (e.status || e.code)) ? "  [" + [e.status, e.code].filter(Boolean).join(" ") + "]" : "";
+  // ZIGRAX subscription: { active, until } from the account; cached so the app knows it offline
+  window.ZXSUB = (() => { try { const c = store.get("zx_sub", null); if (c && c.until && new Date(c.until) > new Date()) return { active: true, until: c.until }; } catch (e) {} return { active: false, until: null }; })();
+  window.zxSubRefresh = async () => {
+    if (!session) { ZXSUB.active = false; ZXSUB.until = null; store.set("zx_sub", null); return ZXSUB; }
+    try {
+      const r = await sb.rest("rpc/zx_my_sub", { method: "POST", body: {} });
+      ZXSUB.active = !!(r && r.active); ZXSUB.until = (r && r.until) || null;
+      store.set("zx_sub", ZXSUB.active ? { until: ZXSUB.until } : null);
+      if (ZXSUB.active && typeof adNativeHide === "function") { try { adNativeHide(); if (window.ZXAds && ZXAds.hideBanner) ZXAds.hideBanner(); } catch (e) {} }
+      try { renderDrawer(); } catch (e) {}
+    } catch (e) {}
+    return ZXSUB;
+  };
+  const subUntilTxt = () => ZXSUB.until ? new Date(ZXSUB.until).toISOString().slice(0, 10) : "";
+  // the subscription page exists only on the website (zigrax.com/play); the apps never show it
+  const SUB_WEB = !(window.ZXAndroid || window.ZXiOS || (window.ZXAds && !window.ZXAds.web));
+  window.zxSubPage = SUB_WEB ? () => {
+    let ov = $("subOv"); if (ov) ov.remove();
+    ov = document.createElement("div"); ov.id = "subOv"; ov.className = "sfnews";
+    const on = ZXSUB.active;
+    const wa = "https://wa.me/9647801691548?text=" + encodeURIComponent(T("مرحبا، أريد اشتراك ZIGRAX", "Hi, I'd like a ZIGRAX membership") + (session && session.username ? " — " + session.username : ""));
+    ov.innerHTML = `<div class="sfcard" style="text-align:start"><div class="sfbig">⭐</div>
+      <h3 style="text-align:center">${T("اشتراك ZIGRAX", "ZIGRAX membership")}</h3>
+      ${on ? `<div class="note" style="text-align:center">✅ ${T("اشتراكك فعّال لغاية", "Your membership is active until")} <b>${esc(subUntilTxt())}</b></div>` : ""}
+      <div style="font-size:28px;font-weight:800;text-align:center;margin:6px 0">$1 <small style="font-size:14px;font-weight:600">/ ${T("شهر", "month")}</small></div>
+      <ul style="margin:6px 0 10px;padding-inline-start:20px;line-height:1.9">
+        <li>🚀 ${T("تحليل قوي (عمق 20–23)", "Strong analysis (depth 20–23)")}</li>
+        <li>🔬 ${T("تحليل عميق جداً (عمق 23–26)", "Very deep analysis (depth 23–26)")}</li>
+        <li>🚫 ${T("بدون إعلانات", "No ads")}</li>
+        <li>🎬 ${T("إنشاء الفيديوهات بدون إعلان", "Videos without ads")}</li>
+        <li>📱 ${T("يشتغل بالتطبيق على أندرويد وآيفون بنفس حسابك", "Works in the Android and iPhone apps with the same account")}</li>
+      </ul>
+      <a style="display:block;text-align:center;text-decoration:none;background:#25d366;color:#fff;border-radius:12px;padding:12px;font-weight:800" href="${wa}" target="_blank" rel="noopener">💬 ${T("اشترك عبر واتساب", "Subscribe on WhatsApp")}<small style="display:block;font-weight:500;opacity:.9">${T("ادفع واستلم رمز التفعيل", "Pay and get your activation code")}</small></a>
+      <div style="margin-top:12px"><b>${T("عندك رمز تفعيل؟", "Have an activation code?")}</b>
+        <div style="display:flex;gap:6px;margin-top:6px"><input id="subCode" dir="ltr" autocomplete="off" placeholder="XXXX-XXXX-XXXX" style="flex:1;text-transform:uppercase"><button class="primary" id="subGo">${T("فعّل", "Activate")}</button></div>
+        <div class="note" id="subMsg" style="min-height:1.2em"></div></div>
+      <button class="wide" id="subX" style="margin-top:6px">${T("إغلاق", "Close")}</button></div>`;
+    document.body.appendChild(ov);
+    $("subX").onclick = () => ov.remove(); ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    $("subGo").onclick = async () => {
+      if (!session) { ov.remove(); showAuth(true); toast(T("سجّل دخول أولاً ثم فعّل الرمز", "Sign in first, then activate the code")); return; }
+      const code = $("subCode").value.trim(); if (!code) return;
+      $("subGo").disabled = true; $("subMsg").textContent = "…";
+      try {
+        const r = await sb.rest("rpc/zx_redeem", { method: "POST", body: { p_code: code } });
+        if (r && r.ok) { await zxSubRefresh(); zxT("sub", "redeem", String(r.days)); $("subMsg").textContent = "✅ " + T("تم التفعيل لغاية ", "Activated until ") + subUntilTxt(); }
+        else $("subMsg").textContent = "❌ " + ({ bad: T("الرمز غير صحيح", "Wrong code"), used: T("الرمز مستخدم", "This code was already used"), tries: T("محاولات كثيرة — جرّب باچر", "Too many tries — try tomorrow"), auth: T("سجّل دخول أولاً", "Sign in first") }[r && r.why] || T("ما صار التفعيل", "Not activated"));
+      } catch (e) { $("subMsg").textContent = "❌ " + T("ما صار التفعيل — جرّب مرة ثانية", "Not activated — try again"); }
+      finally { $("subGo").disabled = false; }
+    };
+  } : null;
   function finishLogin() {
+    setTimeout(() => zxSubRefresh(), 800);
     store.set("zx_guest", false);
     $("authPass").value = $("authPass2").value = "";
     showAuth(false);
@@ -10793,7 +10846,7 @@ const APP_BUILD = 83;
       }
     } finally { btn.disabled = false; authBusy = false; }
   }
-  function signOutLocal() { session = null; saveSession(); renderAccount(); if (curPage === "admin") { toast(T("انتهت جلسة الدخول — سجّل دخول مرة ثانية.", "Your sign-in ended — please sign in again.")); showTab("analysis"); } }
+  function signOutLocal() { session = null; saveSession(); try { ZXSUB.active = false; ZXSUB.until = null; store.set("zx_sub", null); } catch (e) {} renderAccount(); if (curPage === "admin") { toast(T("انتهت جلسة الدخول — سجّل دخول مرة ثانية.", "Your sign-in ended — please sign in again.")); showTab("analysis"); } }
   async function signOut() {
     zxT("auth", "logout", ""); await ztFlush();
     const tok = session && session.access_token;
@@ -10895,7 +10948,7 @@ const APP_BUILD = 83;
     {
       const av = s ? s.avatar : store.get("zx_avatar", null);
       $("dmName").textContent = s ? (s.username || "…") : (guestAlias() || T("ضيف", "Guest"));
-      $("dmSub").textContent = T("التقييم ", "Rating ") + Math.round(rating().r);
+      $("dmSub").textContent = T("التقييم ", "Rating ") + Math.round(rating().r) + (window.ZXSUB && ZXSUB.active ? " · ⭐ " + T("مشترك", "Member") : "");
       $("dmImg").hidden = !av; if (av) $("dmImg").src = av;
       $("dmInit").hidden = !!av; $("dmInit").textContent = ((s && s.username) || T("ض", "G")).charAt(0).toUpperCase();
     }
@@ -14332,10 +14385,47 @@ const APP_BUILD = 83;
       <div class="note" style="margin-top:10px">🔒 ${T("كل اطّلاع على الرسائل أو المباريات وكل عقوبة يُسجَّل في «السجل» باسم المدير.", "Every look at messages or games and every penalty is written to the Log under the admin's name.")}</div></div>`;
     $("admRefresh").onclick = admOverview;
     if ($("admToRep")) $("admToRep").onclick = () => admGo("rep");
-    admDevices();
+    admDevices(); admSubs();
     admBody().querySelectorAll(".admtile").forEach((t, i) => { const go = [, , "live", , , , "msgs", , , , "live", "guests", "guests", "guests", "sec", "deleted"][i]; if (go) { t.style.cursor = "pointer"; t.onclick = () => (go === "msgs" ? admMsgs() : admGo(go)); } });
   }
 
+  async function admSubs() {
+    let d; try { d = await admCall("zx_admin_subs"); } catch (e) { return; }
+    if (!d || ADM.tab !== "ov") return;
+    const old = $("admSubCard"); if (old) old.remove();
+    const fd = x => x ? new Date(x).toLocaleDateString("en-GB") : "—";
+    const c = document.createElement("div"); c.className = "card"; c.id = "admSubCard";
+    c.innerHTML = `<h3>⭐ ${T("الاشتراكات ورموز التفعيل", "Memberships and activation codes")}</h3>
+      <div class="admgrid"><div class="admtile"><span>⭐</span><b>${esc(d.active || 0)}</b><small>${T("مشترك فعّال", "Active members")}</small></div>
+        <div class="admtile"><span>🎟️</span><b>${esc((d.codes || []).filter(x => !x.used).length)}</b><small>${T("رموز غير مستخدمة", "Unused codes")}</small></div></div>
+      <div class="admrow" style="gap:6px;flex-wrap:wrap;margin-top:10px">
+        <input id="admCodeN" type="number" min="1" max="200" value="5" style="width:70px" title="${T("العدد", "Count")}">
+        <select id="admCodeD"><option value="30">${T("شهر", "1 month")}</option><option value="90">${T("3 شهور", "3 months")}</option><option value="365">${T("سنة", "1 year")}</option></select>
+        <input id="admCodeNote" placeholder="${T("ملاحظة (اختياري)", "Note (optional)")}" style="flex:1;min-width:120px">
+        <button class="primary sm" id="admCodeGo">🎟️ ${T("أنشئ رموز", "Make codes")}</button></div>
+      <textarea id="admCodeOut" dir="ltr" readonly rows="3" style="width:100%;margin-top:6px" hidden></textarea>
+      <div class="admrow" style="gap:6px;flex-wrap:wrap;margin-top:10px">
+        <input id="admSubMail" dir="ltr" placeholder="${T("إيميل المستخدم", "User email")}" style="flex:1;min-width:160px">
+        <input id="admSubDays" type="number" value="30" style="width:70px" title="${T("أيام (0 = إلغاء)", "Days (0 = cancel)")}">
+        <button class="sm" id="admSubSet">${T("فعّل / ألغِ", "Set / cancel")}</button></div>
+      <details style="margin-top:10px"><summary>${T("المشتركين", "Members")} (${(d.subs || []).length})</summary>
+        ${(d.subs || []).map(x => `<div class="admrow" style="gap:8px"><span dir="ltr" style="flex:1">${esc(x.email || x.uid)}</span><b>${fd(x.until)}</b><small class="muted">${esc(x.note || "")}</small></div>`).join("") || "—"}</details>
+      <details style="margin-top:6px"><summary>${T("الرموز", "Codes")} (${(d.codes || []).length})</summary>
+        ${(d.codes || []).map(x => `<div class="admrow" style="gap:8px"><code dir="ltr" style="flex:1">${esc(x.code)}</code><span>${esc(x.days)}${T("ي", "d")}</span><small class="muted" dir="ltr">${x.used ? "✅ " + esc(x.by || "") + " " + fd(x.used) : T("غير مستخدم", "unused")}</small></div>`).join("") || "—"}</details>`;
+    const after = admBody().querySelector(".card"); if (after && after.nextSibling) admBody().insertBefore(c, after.nextSibling); else admBody().appendChild(c);
+    $("admCodeGo").onclick = async () => {
+      const n = Math.max(1, Math.min(200, +$("admCodeN").value || 1)), days = +$("admCodeD").value || 30;
+      let r; try { r = await admCall("zx_admin_make_codes", { p_n: n, p_days: days, p_note: $("admCodeNote").value.trim() || null }); } catch (e) { return; }
+      const out = $("admCodeOut"); out.hidden = false; out.value = (r || []).map(x => x.replace(/(.{4})(.{4})(.{4})/, "$1-$2-$3")).join("\n"); out.rows = Math.min(12, (r || []).length + 1);
+      out.select(); try { navigator.clipboard.writeText(out.value).then(() => toast(T("انسخت الرموز", "Codes copied")), () => {}); } catch (e) {}
+    };
+    $("admSubSet").onclick = async () => {
+      const mail = $("admSubMail").value.trim(); if (!mail) return;
+      let r; try { r = await admCall("zx_admin_sub_set", { p_email: mail, p_days: +$("admSubDays").value || 0 }); } catch (e) { return; }
+      toast(r && r.ok ? (r.until ? T("مفعّل لغاية ", "Active until ") + fd(r.until) : T("انلغى الاشتراك", "Membership cancelled")) : T("ما لكيت هذا الإيميل", "No user with this email"));
+      admSubs();
+    };
+  }
   async function admDevices() {
     let d; try { d = await admCall("admin_devices"); } catch (e) { return; }
     if (!d || ADM.tab !== "ov") return;
@@ -17217,12 +17307,12 @@ const APP_BUILD = 83;
   // ===== 1.0.62: very deep analysis on the ZIGRAX engine server (full Stockfish 19), after a rewarded ad =====
   // The app sends the game's positions in batches to the server (several at once); each answer is used for its
   // position as soon as it arrives, and any position the server could not do is done on the device as usual.
-  const DEEP_FULL = "https://v2202612474276573529.ultrasrv.de/api/analyze", DEEP_STD = "https://zigrax-engine.vercel.app/api/analyze";
-  const DEEP = { url: DEEP_FULL, quiet: false, on: false, map: new Map(), ask: null, stop: null, told: false, par: 4 };
+  const DEEP_FULL = "https://v2202612474276573529.ultrasrv.de/api/analyze", DEEP_STD = "https://zigrax-engine.vercel.app/api/analyze", DEEP_HF = "https://hareth12-zigrax-engine.hf.space/api/analyze";
+  const DEEP = { url: DEEP_FULL, tier: "strong", quiet: false, on: false, map: new Map(), ask: null, stop: null, told: false, par: 4 };
   // only inside the Android and iPhone apps for now; the web keeps the usual analysis
   const deepOK = () => !!(window.ZXAndroid || window.ZXiOS || (window.ZXAds && !window.ZXAds.web));
   const deepSlot = () => adSlot("deep_reward") ? "deep_reward" : "puzzle_hint";
-  const deepAd = () => adSlotWanted(deepSlot());
+  const deepAd = () => false;
   // the analysis asks for one position: the server's answer when it has one
   async function deepEval(fen, legal, played) {
     const p = DEEP.on && DEEP.map.get(fen); if (!p) return null;
@@ -17233,12 +17323,12 @@ const APP_BUILD = 83;
     else if (played && played === r.best && legal.length > 1) return null;   // the "only move" check needs the second line
     return out;
   }
-  async function deepCall(fens) {
+  async function deepCall(fens, url) {
     const tok = await sb.token();
     if (!tok) { const e = new Error("auth"); e.hard = true; throw e; }
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 70000);
     try {
-      const r = await fetch(DEEP.url, { method: "POST", signal: ac.signal, headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ positions: fens }) });
+      const r = await fetch(url || DEEP.url, { method: "POST", signal: ac.signal, headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ positions: fens, tier: DEEP.tier }) });
       const j = await r.json().catch(() => null);
       if (r.status === 429 || r.status === 401) { const e = new Error(j && j.error || "limit"); e.hard = true; throw e; }
       return r.ok && j && Array.isArray(j.results) ? j.results : null;
@@ -17250,80 +17340,101 @@ const APP_BUILD = 83;
     toast(w === "auth" ? T("انتهت جلسة الدخول — كمّلنا التحليل على جهازك", "Your sign-in expired — the analysis goes on on your device")
       : w === "all" ? T("سيرفر التحليل العميق وصل حدّه اليوم — كمّلنا التحليل على جهازك", "The deep server reached today's limit — the analysis goes on on your device")
       : w === "off" ? T("التحليل العميق متوقف حالياً — كمّلنا على جهازك", "Deep analysis is off right now — going on on your device")
+      : w === "sub" ? T("هذا التحليل للمشتركين ⭐ — كمّلنا على جهازك", "This analysis is for members ⭐ — going on on your device")
       : T("خلص حدّك اليومي للتحليل العميق — كمّلنا التحليل على جهازك", "You've used today's deep analyses — the analysis goes on on your device"));
   }
-  // all positions of the game, 12 per request, DEEP.par requests at a time, in order
+  // a helper server answers its health check quickly when it is awake (a sleeping one wakes up for next time)
+  async function deepWarm(url) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 4000);
+    try { const r = await fetch(url, { signal: ac.signal }); const j = await r.json().catch(() => null); return !!(r.ok && j && j.engine_ok); }
+    catch (e) { return false; } finally { clearTimeout(tm); }
+  }
+  // The first 6 moves (12 positions: the opening) are analysed on the phone; the rest goes to the servers in
+  // batches of 8. In the very deep analysis both servers start at once and each takes the next batch as soon as it
+  // is free; a batch that fails on the helper goes back to the ZIGRAX server. What no server answers, the phone does.
   function deepPrefetch() {
     const z = zxCreate(wasmBytes()); z.setFen(startFen);
     const fens = [z.fen()];
     for (const m of line) { if (!z.move(m.uci)) break; fens.push(z.fen()); }
-    const B = []; for (let i = 0; i < fens.length; i += 12) B.push(fens.slice(i, i + 12));
+    const rest = fens.slice(12);
+    const B = []; for (let i = 0; i < rest.length; i += 8) B.push(rest.slice(i, i + 8));
     const R = B.map(() => { let rs; const p = new Promise(r => { rs = r; }); return { p, rs }; });
     B.forEach((b, k) => b.forEach((f, j) => { if (!DEEP.map.has(f)) DEEP.map.set(f, R[k].p.then(a => a && a[j] || null)); }));
-    let next = 0;
-    const run = async () => {
-      while (next < B.length) {
-        const k = next++; let out = null;
-        for (let t = 0; t < 2 && !out && !DEEP.stop && DEEP.on; t++) out = await deepCall(B[k]).catch(e => { if (e.hard) { DEEP.stop = e; deepTell(e); } return null; });
-        R[k].rs(out);
-      }
+    const queue = B.map((_, k) => k);
+    const servers = [{ url: DEEP_FULL, par: 3, main: true }, { url: DEEP_HF, par: 2, main: false, warm: deepWarm(DEEP_HF) }];
+    let active = servers.reduce((n, sv) => n + sv.par, 0);
+    const finishAll = () => { while (queue.length) R[queue.shift()].rs(null); };
+    const worker = async sv => {
+      try {
+        if (sv.warm && !(await sv.warm)) sv.dead = true;
+        while (!sv.dead && queue.length && !DEEP.stop && DEEP.on) {
+          const k = queue.shift(); let out = null, hard = null;
+          for (let t = 0; t < (sv.main ? 2 : 1) && !out && !DEEP.stop && DEEP.on; t++)
+            out = await deepCall(B[k], sv.url).catch(e => { if (e.hard) hard = e; return null; });
+          if (out) { R[k].rs(out); if (!sv.main) DEEP.hf = (DEEP.hf || 0) + B[k].length; continue; }
+          if (hard && sv.main) { DEEP.stop = hard; deepTell(hard); R[k].rs(null); break; }
+          sv.dead = true; queue.unshift(k);            // back to the other server
+        }
+      } finally { if (--active === 0 || DEEP.stop) finishAll(); }
     };
-    for (let i = 0; i < DEEP.par; i++) run();
+    DEEP.hf = 0;
+    for (const sv of servers) for (let i = 0; i < sv.par; i++) worker(sv);
     zxT("deep", "start", String(fens.length));
   }
-  // starting a very deep analysis: sign-in, the rewarded ad, then the server
-  async function deepStart() {
-    if (!session) { toast(T("التحليل العميق يحتاج تسجيل دخول — سجّل وارجع حلّل", "Deep analysis needs an account — sign in and analyse again")); showAuth(true); return true; }
-    if (deepAd()) {
-      const r = await adRewarded(deepSlot());
-      if (r === false) { toast(T("لازم تكمل الإعلان حتى يشتغل التحليل العميق — حللنا بالاعتيادي", "Finish the ad to get the deep analysis — using the usual one")); return true; }
-      if (r === null) { toast(T("ما ظهر الإعلان — حللنا بالاعتيادي. جرّب بعد شوي", "The ad didn't load — using the usual analysis. Try again soon")); return true; }
-    }
-    DEEP.url = DEEP_FULL; DEEP.quiet = false;
-    DEEP.on = true; DEEP.stop = null; DEEP.told = false;
-    deepPrefetch();
-    return true;
-  }
-  // the usual analysis on the free server: signed-in users only, no ad, no messages
-  function stdStart() {
-    if (!session) return true;
-    DEEP.url = DEEP_STD; DEEP.quiet = true;
+  // tiers: fast for everyone signed in; strong and very deep for members. Guests analyse on the phone.
+  const TIER = {
+    fast: { i: "⚡", ar: "تحليل سريع", en: "Fast analysis", sar: "عمق 17–20 · ثواني", sen: "Depth 17–20 · seconds" },
+    strong: { i: "🚀", ar: "تحليل قوي", en: "Strong analysis", sar: "عمق 20–23 · Stockfish 19 الكامل", sen: "Depth 20–23 · full Stockfish 19" },
+    deep: { i: "🔬", ar: "تحليل عميق جداً", en: "Very deep analysis", sar: "عمق 23–26 · أدق تحليل", sen: "Depth 23–26 · the most accurate" },
+  };
+  function tierStart(t) {
+    if (!session) return true;                                   // guests: the phone's engine
+    if (t !== "fast" && !(window.ZXSUB && ZXSUB.active)) t = "fast";
+    DEEP.tier = t; DEEP.url = DEEP_FULL; DEEP.quiet = t === "fast";
     DEEP.on = true; DEEP.stop = null; DEEP.told = false;
     try { deepPrefetch(); } catch (e) { DEEP.on = false; }
+    zxT("deep", "tier_" + t);
     return true;
   }
+  const deepStart = () => tierStart(window.ZXSUB && ZXSUB.active ? "strong" : "fast");
+  const stdStart = () => tierStart("fast");
   function deepChoose() {
     return new Promise(res => {
       const box = document.createElement("div");
       box.className = "sfnews"; box.id = "sfxPick";
-      const ad = deepAd();
+      const mem = !!(window.ZXSUB && ZXSUB.active);
+      const opt = (k, primary) => { const t = TIER[k], locked = k !== "fast" && !mem;
+        return `<button class="${primary ? "primary " : ""}wide sfxopt" id="sfx_${k}"${locked ? ' style="opacity:.55"' : ""}>${t.i} ${T(t.ar, t.en)}${locked ? " ⭐" : ""}<small>${T(t.sar, t.sen) + (locked ? " · " + T("للمشتركين", "members only") : "") + (!session ? " · " + T("يحتاج تسجيل دخول", "needs an account") : "")}</small></button>`; };
       box.innerHTML = `<div class="sfcard"><div class="sfbig">♞</div>
         <h3>${T("كيف تحب نحلل المباراة؟", "How should the game be analysed?")}</h3>
-        <button class="primary wide sfxopt" id="sfxFull">🚀 ${T("تحليل عميق جداً", "Very deep analysis")}<small>${T("على سيرفر ZIGRAX بمحرك Stockfish 19 الكامل", "On the ZIGRAX server with the full Stockfish 19") + (ad ? " · 🎬 " + T("بعد إعلان قصير", "after a short ad") : "") + (!session ? " · " + T("يحتاج تسجيل دخول", "needs an account") : "")}</small></button>
-        <button class="wide sfxopt" id="sfxStd">⚡ ${T("تحليل اعتيادي", "Usual analysis")}<small>${T("سريع — بدون إعلان", "Quick — no ad")}</small></button>
+        ${opt("fast", !mem)}${opt("strong", mem)}${opt("deep", false)}
         <label class="cinechk sfxnever"><input type="checkbox" id="sfxKeep"> ${T("تذكّر اختياري ولا تسألني", "Remember my choice")}</label></div>`;
       document.body.appendChild(box);
-      const pick = m => { if ($("sfxKeep").checked) store.set("zx_deep_mode", m); zxT("deep", "pick_" + m); box.remove(); res(m); };
-      $("sfxFull").onclick = () => pick("full"); $("sfxStd").onclick = () => pick("std");
-      box.onclick = e => { if (e.target === box) { box.remove(); res("std"); } };
+      const pick = m => {
+        if (m !== "fast" && !mem) { toast(T("هذا التحليل للمشتركين ⭐", "This analysis is for members ⭐") + (window.zxSubPage ? "" : "")); if (window.zxSubPage) { box.remove(); res("fast"); zxSubPage(); } return; }
+        if ($("sfxKeep").checked) store.set("zx_deep_mode", m); zxT("deep", "pick_" + m); box.remove(); res(m);
+      };
+      for (const k of ["fast", "strong", "deep"]) $("sfx_" + k).onclick = () => pick(k);
+      box.onclick = e => { if (e.target === box) { box.remove(); res("fast"); } };
     });
   }
   // called when a whole-game analysis starts
   function deepGate() {
     DEEP.on = false; DEEP.map = new Map(); DEEP.stop = null;
     if (!deepOK()) { SFB.force = null; return Promise.resolve(true); }
-    if (SFB.force) { SFB.force = null; return deepStart(); }
     if (DEEP.ask) return DEEP.ask;
-    const keep = store.get("zx_deep_mode", "");
-    if (keep === "std") return Promise.resolve(stdStart());
-    if (keep === "full") return deepStart();
-    return DEEP.ask = deepChoose().then(m => m === "full" ? deepStart() : stdStart()).finally(() => { DEEP.ask = null; });
+    let keep = store.get("zx_deep_mode", "");
+    if (keep === "std") keep = "fast"; else if (keep === "full") keep = "strong";
+    if (SFB.force) { SFB.force = null; keep = ""; }               // "analyse again": always ask
+    if (keep === "fast" || ((keep === "strong" || keep === "deep") && window.ZXSUB && ZXSUB.active)) return Promise.resolve(tierStart(keep));
+    return DEEP.ask = deepChoose().then(m => tierStart(m)).finally(() => { DEEP.ask = null; });
   }
   // report: which engine made this analysis, or an offer to analyse again very deep
   function deepReHtml() {
     if (anaRunning || !anaMoves.length) return "";
     if (SFB.last !== "deep" && SFB.last !== "full" && !deepOK()) return "";
-    if (SFB.last === "deep" || SFB.last === "full") return `<div class="sfxtag">🚀 ${T("حُللت بالمحرك العميق — Stockfish 19 الكامل", "Analysed with the deep engine — full Stockfish 19")}</div>`;
+    if (SFB.last === "deep" || SFB.last === "full") { const t = TIER[DEEP.tier] || TIER.strong; return `<div class="sfxtag">${t.i} ${T("حُللت بـ" + t.ar + " — Stockfish 19 على سيرفر ZIGRAX", "Analysed with " + t.en + " — Stockfish 19 on the ZIGRAX server")}</div>`; }
+    if (!(window.ZXSUB && ZXSUB.active)) return "";
     return `<div class="sfxre"><div><b>🚀 ${T("تريد تحليل أعمق؟", "Want a deeper analysis?")}</b><small>${T("هذا التحليل بالمحرك الاعتيادي. أعد التحليل على سيرفر ZIGRAX بـ Stockfish 19 الكامل", "This analysis used the usual engine. Analyse again on the ZIGRAX server with the full Stockfish 19") + (deepAd() ? T(" (بعد إعلان قصير)", " (after a short ad)") : "")}.</small></div>
       <button class="primary sm" id="sfxRe">${deepAd() ? "🎬 " : ""}${T("أعد التحليل", "Analyse again")}</button></div>`;
   }
@@ -17340,7 +17451,7 @@ const APP_BUILD = 83;
     const k = store.get("zx_deep_mode", "");
     return `<div class="sfxbox"><b>🚀 ${T("التحليل العميق جداً", "Very deep analysis")}</b>
       <div class="muted">${T("على سيرفر ZIGRAX بمحرك Stockfish 19 الكامل" + (deepAd() ? "، بعد إعلان قصير" : "") + ". يحتاج تسجيل دخول، وله حد يومي.", "On the ZIGRAX server with the full Stockfish 19" + (deepAd() ? ", after a short ad" : "") + ". Needs an account; daily limit.")}</div>
-      <div class="sfxst">${T("قبل كل تحليل: ", "Before each analysis: ") + (k === "full" ? "🚀 " + T("دائماً عميق جداً", "always very deep") : k === "std" ? "⚡ " + T("دائماً اعتيادي", "always usual") : T("يسألني", "ask me"))}
+      <div class="sfxst">${T("قبل كل تحليل: ", "Before each analysis: ") + (TIER[k === "std" ? "fast" : k === "full" ? "strong" : k] ? TIER[k === "std" ? "fast" : k === "full" ? "strong" : k].i + " " + T("دائماً ", "always ") + T(TIER[k === "std" ? "fast" : k === "full" ? "strong" : k].ar, TIER[k === "std" ? "fast" : k === "full" ? "strong" : k].en) : T("يسألني", "ask me"))}
         ${k ? `<button class="sm" onclick="zxDeepAsk()">${T("رجّع السؤال", "Ask again")}</button>` : ""}</div></div>`;
   }
   window.zxDeepAsk = () => { store.set("zx_deep_mode", ""); setTimeout(sfAboutRender, 50); };
@@ -19203,6 +19314,7 @@ const APP_BUILD = 83;
     if (w && (e.ev === "closed" || e.ev === "failed")) { delete ADS.wait[e.slot]; w(e); }
   };
   function adSlot(name) {
+    if (window.ZXSUB && ZXSUB.active) return null;
     const c = ADS.cfg; if (!c || !c.on || !ADS.ready || !adsNative()) return null;
     const s = c.slots && c.slots[name]; return s && s.on ? s : null;
   }
@@ -19272,7 +19384,7 @@ const APP_BUILD = 83;
   }
   const adRewardAvailable = name => !!adSlot(name) && adSlot(name).type === "rewarded";
   // the slot is switched on for this (Android) app, whether or not an ad can be shown right now
-  const adSlotWanted = name => { if (session && session.is_admin) return false; const c = ADS.cfg, s = c && c.on && c.slots && c.slots[name]; return !!(s && s.on && s.type === "rewarded" && adsNative()); };
+  const adSlotWanted = name => { if ((session && session.is_admin) || (window.ZXSUB && ZXSUB.active)) return false; const c = ADS.cfg, s = c && c.on && c.slots && c.slots[name]; return !!(s && s.on && s.type === "rewarded" && adsNative()); };
   function adBlockedNotice(sol) {
     let ov = $("adBlockNote"); if (ov) ov.remove();
     ov = document.createElement("div"); ov.id = "adBlockNote"; ov.className = "adnote";
@@ -20958,6 +21070,8 @@ const APP_BUILD = 83;
   }
 
   function init() {
+    setTimeout(() => { try { zxSubRefresh(); } catch (e) {} }, 2500);
+    { const b = $("tabSub"); if (b && window.zxSubPage) { b.hidden = false; $("tabSubT").textContent = T("الاشتراك", "Membership"); b.onclick = () => { try { drawerOpen(false); } catch (e) {} zxSubPage(); }; } }
     zx = zxCreate(wasmBytes());
     hz = zxCreate(wasmBytes());
     board = new BoardView($("board"), $("arrows"));
@@ -21186,7 +21300,7 @@ const APP_BUILD = 83;
   // Android app only for now (the web gets it later); window.__zxCine turns it on for tests
   // yields that are not slowed down when the app is behind a full-screen ad
   const cineYield = () => new Promise(r => { const ch = new MessageChannel(); ch.port1.onmessage = () => r(); ch.port2.postMessage(0); });
-  const CINE_SRV = "https://v2202612474276573529.ultrasrv.de";
+  const CINE_SRVS = ["https://hareth12-zigrax-video-server.hf.space", "https://v2202612474276573529.ultrasrv.de"];
   const cineCan = () => ((typeof VideoEncoder === "function" && typeof VideoFrame === "function" && typeof Mp4Muxer !== "undefined") || typeof MediaRecorder === "function") && !!((window.ZXAndroid && typeof ZXAndroid.videoBegin === "function") || (window.ZXiOS && typeof ZXiOS.videoBegin === "function") || window.__zxCine);
   const cineIOS = () => !!(window.ZXiOS && ZXiOS.platform === "ios");
   // 16-bit stereo WAV of the made sound (iOS joins it to the video as AAC when the page has no AAC encoder)
@@ -23539,17 +23653,25 @@ const APP_BUILD = 83;
     S.W = even(S.W * scale); S.H = even(S.H * scale); S.L = cineLayout(S.W, S.H);
     const total = S.TL.total, fps = Math.max(12, Math.min(24, Math.floor(7200 / Math.max(1, total)))), N = Math.max(1, Math.round(total * fps));
     const { W, H } = S;
-    const post = async (p, body, type) => {
-      let r;
-      try { r = await fetch(CINE_SRV + p, { method: "POST", body, headers: type ? { "Content-Type": type } : {} }); }
-      catch (e) { throw new Error("server_net"); }
+    let CINE_SRV = CINE_SRVS[0];
+    const post = async (p, body, type, ms) => {
+      let r; const ac = new AbortController(), tm = ms ? setTimeout(() => ac.abort(), ms) : 0;
+      try { r = await fetch(CINE_SRV + p, { method: "POST", body, signal: ac.signal, headers: type ? { "Content-Type": type } : {} }); clearTimeout(tm); }
+      catch (e) { clearTimeout(tm); throw new Error("server_net"); }
       if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error === "busy" ? "server_busy" : j.error === "limit" ? "server_limit" : "server_error"); }
       return r;
     };
     onProg(0.03, T("تجهيز الصوت…", "Preparing the sound…"));
     const audio = (S.musicOn || S.music || S.sfx) ? await cineAudio(S, 24000) : null;
     if (CINE.cancel) throw new Error("cancel");
-    const st = await (await post("/api/video/start", JSON.stringify({ fps, w: W, h: H }), "application/json")).json();
+    // the first server that answers takes the whole video (a sleeping free server gets 20 seconds to wake up)
+    let st = null, lastErr = null;
+    for (const u of CINE_SRVS) {
+      CINE_SRV = u;
+      try { st = await (await post("/api/video/start", JSON.stringify({ fps, w: W, h: H }), "application/json", 20000)).json(); break; }
+      catch (e) { lastErr = e; if (CINE.cancel) throw new Error("cancel"); }
+    }
+    if (!st) throw lastErr || new Error("server_error");
     const id = encodeURIComponent(st.id);
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const ctx = cv.getContext("2d", { alpha: false });
