@@ -1,10 +1,10 @@
-✓ version 1.0.73 created
+1.0.73: READY_FOR_SALE
+✓ version 1.0.79 created
 ✓ release automatically after approval
 ✓ what's new ar-SA
-builds: 
-builds: 146=VALID
-✓ build 146 attached
+builds: 147=VALID
+✓ build 147 attached
 ✓ version added
 ✓ SENT FOR REVIEW
-version 1.0.73: {"appStoreState":"WAITING_FOR_REVIEW","appVersionState":"WAITING_FOR_REVIEW"}
-exit 0 Tue Dec  8 17:21:07 UTC 2026
+version 1.0.79: {"appStoreState":"WAITING_FOR_REVIEW","appVersionState":"WAITING_FOR_REVIEW"}
+exit 0 Fri Dec 11 12:53:02 UTC 2026
