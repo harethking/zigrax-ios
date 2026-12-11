@@ -12,24 +12,28 @@ require "net/http"
 require "uri"
 
 APP = "6835940613"
-VERSION = "1.0.73"
-OLD_VERSION = "1.0.68"   # still in review: "swap" pulls it back and turns it into VERSION
+VERSION = "1.0.79"
+OLD_VERSION = "1.0.73"   # still in review: "swap" pulls it back and turns it into VERSION
 # App Store search keywords (max 100 characters, no spaces, no words already in the app name, no other apps' names)
 KEYWORDS = "شطرنج,chess,stockfish,ستوكفيش,ألغاز,لغز,puzzles,افتتاحيات,openings,zigrax,بطولات,مباريات,كش,ملك"
 WHATS_NEW = {
-  "ar" => "• البطولات العالمية مباشر: تابع مباريات البطولات الكبيرة نقلة بنقلة مع تقييم عميق وأفضل 3 نقلات
-• أفضل 3 نقلات بأسهم على رقعة التحليل
-• تحليل المباريات صار على سيرفرين سوية وأسرع، بثلاث مستويات: سريع وقوي وعميق جداً
-• زر التراجع عن نقلة باللعب ضد زيكراكس
-• مستودعاتك تنحفظ بحسابك وتطلع على كل أجهزتك
-• فيديو المباراة: مؤثرات لكل نقلة ومخرج تلقائي، ويتسوى على السيرفر أسرع
+  "ar" => "• شطرنج 960: العب ضد البوتات بعشر مستويات وحلل مبارياتك مع تقييم النقلات (مدهشة، رائعة، خطأ...) ويقبل روابط Chess.com وLichess وPGN
+• احسبها براسك: 100 لغز تدريب على الحساب الذهني يصعب تدريجياً، مع سحب القطع
+• خطتي: خطة تدريب حقيقية مبنية على مبارياتك مع تذكيرات
+• الفعاليات: الشعلة اليومية، تحدي ألغاز دقيقتين بترتيب أسبوعي، تصنيف الألغاز، وهويتك الشطرنجية
+• المدرب: تقدير مستوى ودقة أضبط
+• التحليل المعمق للمشتركين على السيرفر بعمق 20 وأسرع، وكل مباراة تتحلل تنحفظ
+• ترجمة صفحات الكتب، وبوت يتعلم أسلوب لعبك
+• تحليل مباريات الكمبيوتر من روابط Chess.com
 • كشف أدق للنقلات المدهشة (Brilliant)",
-  "en" => "• Live world events: follow top tournaments move by move with a deep evaluation and the 3 best moves
-• The 3 best moves as arrows on the analysis board
-• Game analysis on two servers at once, faster, in three levels: fast, strong and very deep
-• Take back a move when playing ZIGRAX
-• Your repertoires are saved to your account and show up on all your devices
-• Game video: effects for every move and an automatic director, made faster on the server
+  "en" => "• Chess960: play bots at ten levels and analyse your games with move ratings (brilliant, great, mistake...), from Chess.com and Lichess links or PGN
+• Calculate in your head: 100 visualisation puzzles that get harder step by step, with piece dragging
+• My plan: a real training plan built from your games, with reminders
+• Events: daily flame streak, a 2-minute puzzle rush with a weekly ranking, puzzle rating and your chess identity
+• Coach: more accurate rating and accuracy estimates
+• Deep analysis for members on the server at depth 20, faster, and every analysed game is saved
+• Book page translation, and a bot that learns your playing style
+• Analyse Chess.com computer games from their links
 • More accurate brilliant moves"
 }
 PRIVACY = "https://zigrax-legal.vercel.app/privacy-policy.html"
@@ -183,10 +187,10 @@ when "status"
   all("/v1/apps/#{APP}/appStoreVersions?filter[versionString]=#{OLD_VERSION},#{VERSION}").each { |v| puts "#{v.dig('attributes', 'versionString')}: #{v.dig('attributes', 'appStoreState')}" }
 when "release", "swap"
   # 0. swap: cancel the review of OLD_VERSION and rename that version to VERSION (Apple allows one version in progress)
-  if ARGV[0] == "swap" && !version
-    old = all("/v1/apps/#{APP}/appStoreVersions?filter[platform]=IOS").find { |x| x.dig("attributes", "versionString") == OLD_VERSION }
-    abort("no version #{OLD_VERSION}") unless old
-    puts "#{OLD_VERSION}: #{old.dig('attributes', 'appStoreState')}"
+  old = ARGV[0] == "swap" && !version && all("/v1/apps/#{APP}/appStoreVersions?filter[platform]=IOS").find { |x| x.dig("attributes", "versionString") == OLD_VERSION }
+  puts "#{OLD_VERSION}: #{old.dig('attributes', 'appStoreState')}" if old
+  old = nil if old && !%w[WAITING_FOR_REVIEW IN_REVIEW READY_FOR_REVIEW UNRESOLVED_ISSUES PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED REJECTED].include?(old.dig("attributes", "appStoreState"))   # already approved or live: just a new version
+  if old
     all("/v1/reviewSubmissions?filter[app]=#{APP}&filter[platform]=IOS").each do |s|
       next unless %w[WAITING_FOR_REVIEW IN_REVIEW UNRESOLVED_ISSUES READY_FOR_REVIEW].include?(s.dig("attributes", "state"))
       ok("review of #{OLD_VERSION} cancelled (#{s.dig('attributes', 'state')})", api("PATCH", "/v1/reviewSubmissions/#{s['id']}", { data: { type: "reviewSubmissions", id: s["id"], attributes: { canceled: true } } }))

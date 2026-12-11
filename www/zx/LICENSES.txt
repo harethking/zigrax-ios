@@ -5,7 +5,7 @@ pieces/fantasy, pieces/celtic, pieces/spatial — by Maurizio Monge (github.com/
 pieces/rhosgfx  — by RhosGFX (rhosgfx.itch.io), CC0 1.0 (public domain)
 pieces/papercut — by Nikolay Anzarov (nikoichu.itch.io), CC BY 4.0 (creativecommons.org/licenses/by/4.0)
 book.json       — opening lines from lichess-org/chess-openings, CC0 1.0; move weights computed by the ZIGRAX engine
-snd/*, board_*.jpg — made for ZIGRAX
+snd/*, board_*.jpg, pieces/modern — made for ZIGRAX
 
 ================ MIT License (chess-art) ================
 MIT License
