@@ -12,29 +12,31 @@ require "net/http"
 require "uri"
 
 APP = "6835940613"
-VERSION = "1.0.79"
-OLD_VERSION = "1.0.73"   # still in review: "swap" pulls it back and turns it into VERSION
+VERSION = "1.0.80"
+OLD_VERSION = "1.0.79"   # still in review: "swap" pulls it back and turns it into VERSION
 # App Store search keywords (max 100 characters, no spaces, no words already in the app name, no other apps' names)
 KEYWORDS = "شطرنج,chess,stockfish,ستوكفيش,ألغاز,لغز,puzzles,افتتاحيات,openings,zigrax,بطولات,مباريات,كش,ملك"
 WHATS_NEW = {
-  "ar" => "• شطرنج 960: العب ضد البوتات بعشر مستويات وحلل مبارياتك مع تقييم النقلات (مدهشة، رائعة، خطأ...) ويقبل روابط Chess.com وLichess وPGN
-• احسبها براسك: 100 لغز تدريب على الحساب الذهني يصعب تدريجياً، مع سحب القطع
-• خطتي: خطة تدريب حقيقية مبنية على مبارياتك مع تذكيرات
-• الفعاليات: الشعلة اليومية، تحدي ألغاز دقيقتين بترتيب أسبوعي، تصنيف الألغاز، وهويتك الشطرنجية
-• المدرب: تقدير مستوى ودقة أضبط
-• التحليل المعمق للمشتركين على السيرفر بعمق 20 وأسرع، وكل مباراة تتحلل تنحفظ
-• ترجمة صفحات الكتب، وبوت يتعلم أسلوب لعبك
-• تحليل مباريات الكمبيوتر من روابط Chess.com
-• كشف أدق للنقلات المدهشة (Brilliant)",
-  "en" => "• Chess960: play bots at ten levels and analyse your games with move ratings (brilliant, great, mistake...), from Chess.com and Lichess links or PGN
-• Calculate in your head: 100 visualisation puzzles that get harder step by step, with piece dragging
-• My plan: a real training plan built from your games, with reminders
-• Events: daily flame streak, a 2-minute puzzle rush with a weekly ranking, puzzle rating and your chess identity
-• Coach: more accurate rating and accuracy estimates
-• Deep analysis for members on the server at depth 20, faster, and every analysed game is saved
-• Book page translation, and a bot that learns your playing style
-• Analyse Chess.com computer games from their links
-• More accurate brilliant moves"
+  "ar" => "• مرآة العقل: نظام واحد يجمع التحليل المعمق والمدرب، يحفظ بصمتك الشطرنجية ومستواك وإنجازاتك، ويطلعلك تدريبات من أخطائك الحقيقية، ومدرب ذكي يشرحلك مبارياتك
+• كل مباراة تحللها توصل لمرآة العقل تلقائياً، وبعد كل مباراة ملاحظات: شنو دا يتحسن، شنو نزل، وأي أخطاء بعدها تتكرر
+• تذكير بالمباريات اللي لعبتها وما حللتها، وتحليلها بضغطة وحدة
+• نسخ PGN من مبارياتك ضد البوتات والأصدقاء، وتحليل مباريات الأصدقاء
+• إنشاء كورس: سوّي كورسك الخاص بالمحرر وانشره، مع كورسين جديدين: أخذ التعادل وتقييم المباراة
+• استيراد قطع شطرنج خاصة بك من ملف zip
+• الفيديو: تأثير صورة تطلع قبل النقلة اللي تختارها، وقوالب جاهزة واحفظ تصميمك كقالب
+• زر الرجوع يرجع خطوة خطوة، وإخفاء الشريط السفلي بالصفحات الداخلية
+• رابط كروب التليكرام
+• تحسينات وإصلاحات",
+  "en" => "• Mind Mirror: one system joining the deep analysis and the coach. It keeps your chess fingerprint, level and achievements, builds drills from your real mistakes, and an AI coach explains your games
+• Every game you analyse reaches Mind Mirror on its own, with notes after each game: what is getting better, what got worse and which mistakes keep coming back
+• A reminder for games you played but did not analyse, analysed in one tap
+• Copy the PGN of your games against bots and friends, and analyse friend games
+• Create a course: build your own course in the editor and publish it, plus two new courses on saving draws and judging a position
+• Import your own chess pieces from a zip file
+• Video: a picture pops up before the move you choose, ready templates, and save your design as a template
+• The back button goes back one step at a time, and the bottom bar hides on inner pages
+• Telegram group link
+• Improvements and fixes"
 }
 PRIVACY = "https://zigrax-legal.vercel.app/privacy-policy.html"
 SUBTITLE = "تحليل وألغاز وافتتاحيات"
