@@ -17,7 +17,9 @@
     videoBegin: function (name) { post({ fn: "vidBegin", name: String(name || "ZIGRAX.mp4") }); return true; },
     videoChunk: function (b64, part) { post({ fn: "vidChunk", b64: String(b64 || ""), part: part === "a" ? "a" : "v" }); return true; },
     videoEnd: function (mode, text, seq) { post({ fn: "vidEnd", mode: mode | 0, text: String(text || ""), seq: seq | 0 }); return true; },
-    keepWeb: function () { }
+    keepWeb: function () { },
+    // the App Store's own rating window (the page asks now and then; iOS decides whether it shows)
+    review: function () { post({ fn: "review" }); }
   };
   // notifications: the same API as Android (see Push.swift); state() is kept current by Swift
   st.notif = "ask";

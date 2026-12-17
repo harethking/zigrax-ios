@@ -1,5 +1,6 @@
 import UIKit
 import WebKit
+import StoreKit
 
 /// Hosts ZIGRAX.html (the same page as the Android app) in a WKWebView, inside the safe area,
 /// with a strip under it that holds a banner ad only when the page asks for one.
@@ -153,6 +154,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             if let s = m["url"] as? String, let u = URL(string: s), ["https", "http", "mailto", "itms-apps"].contains(u.scheme ?? "") {
                 UIApplication.shared.open(u)
             }
+        case "review":
+            if let scene = view.window?.windowScene { SKStoreReviewController.requestReview(in: scene) }
         case "adsStart": ads.start()
         case "banner": ads.showBanner(slot: slot, test: test)
         case "hideBanner": ads.hideBanner()
