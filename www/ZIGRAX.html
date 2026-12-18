@@ -11104,13 +11104,18 @@ const APP_BUILD = 91;
     zxRepsPush();
   }
   // the repertoires' own row: older apps only write the progress row, so they can never wipe it
+  function zxHash32(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
   async function zxRepsPush() {
     if (!session) return;
     const reps = store.get("zx_reps", []) || [], del = store.get("zx_reps_del", {}) || {};
-    if (!Array.isArray(reps) || JSON.stringify(reps).length > 1400000) return;
+    const js = JSON.stringify([reps, del]);
+    if (!Array.isArray(reps) || js.length > 1400000) return;
+    const key = session.uid + ":" + js.length + ":" + zxHash32(js);
+    if (store.get("zx_reps_sent", "") === key) return;
     try {
       await sb.rest("zx_user_reps?on_conflict=user_id", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
         body: [{ user_id: session.uid, reps, reps_del: del, updated_at: new Date().toISOString() }] });
+      store.set("zx_reps_sent", key);
     } catch (e) { /* retried on next change */ }
   }
   // both copies together: the newer version of each repertoire, the latest deletion time
@@ -15390,8 +15395,34 @@ const APP_BUILD = 91;
     msNavBadge();
   }
   // background check while signed in: presence + badge
-  async function frPulse() {
+  const PULSE = { off: false, hash: null, tick: 0, busy: false };
+  let zxLastTap = Date.now();
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { zxLastTap = Date.now(); }, true));
+  async function frPulse(force) {
     if (!session || document.hidden) return;
+    // after 3 idle minutes only every third tick (90 s)
+    PULSE.tick++;
+    if (force !== true && Date.now() - zxLastTap > 180000 && PULSE.tick % 3) return;
+    if (!PULSE.off) {
+      if (PULSE.busy) return;
+      PULSE.busy = true;
+      let p = null;
+      try { p = await frRpc("zx_pulse", { p_fr_hash: PULSE.hash, p_adm: !!(typeof admIs === "function" && admIs()) }); }
+      catch (e) { if (e.status === 404 || e.code === "PGRST202") PULSE.off = true; }
+      finally { PULSE.busy = false; }
+      if (p) {
+        MS.unread = p.unread || 0;
+        try { stUse(p.status); } catch (e) {}
+        try { await ntCount(p.notif); } catch (e) {}
+        if (p.reports !== undefined) try { admBadge(p.reports); } catch (e) {}
+        const onFr = (curPage === "friends" || curPage === "messages") && FR.gid;
+        if (p.friends) { FR.list = p.friends || []; FR.games = p.games || []; FR.off = false; PULSE.hash = p.fr_hash; }
+        if (!onFr) { frBadge(); if (p.friends && (curPage === "friends" || curPage === "messages") && !MS.peer) frRenderHome(); }
+        else frBadge();
+        return;
+      }
+      if (!PULSE.off) return;
+    }
     try { await frRpc("touch_presence"); } catch (e) { if (e.status === 404 || e.code === "PGRST202") { FR.off = true; return; } }
     await msPulseUnread();
     stPulse(); admPulse();
@@ -16275,6 +16306,9 @@ const APP_BUILD = 91;
     if (!session) return;
     let s;
     try { s = await frRpc("my_status"); } catch (e) { return; }
+    stUse(s);
+  }
+  function stUse(s) {
     ST.data = s || null;
     stRender();
     if (termsNeeded() && !ST.termsAsked && (curPage === "friends" || curPage === "messages") && !$("termsModal").classList.contains("show")) { ST.termsAsked = true; termsShow(); }
@@ -18677,6 +18711,10 @@ const APP_BUILD = 91;
   async function ntPulse() {
     if (!session || NT.off) { ntBadge(); return; }
     let n; try { n = (await frRpc("notif_count")) || 0; } catch (e) { if (ntMissing(e)) NT.off = true; return; }
+    await ntCount(n);
+  }
+  async function ntCount(n) {
+    n = n || 0;
     if (n > NT.n && !NT.first) {
       beep("notify");
       try { const l = (await frRpc("notif_list")) || []; NT.list = l; const x = l.find(y => !y.seen); if (x) { const t = ntText(x); toast(t[0] + " " + t[1].replace(/<[^>]+>/g, ""), () => ntGo(x)); } } catch (e) { }
@@ -18711,9 +18749,10 @@ const APP_BUILD = 91;
     $("ntPanel").onclick = e => e.stopPropagation();
     document.addEventListener("click", () => { if (NT.open) ntToggle(false); });
     $("ntAll").onclick = () => { frRpc("notif_read", { p_id: null }).then(() => { NT.n = 0; ntBadge(); ntLoad(); }, () => {}); };
-    setInterval(() => { if (!document.hidden) ntPulse(); }, 20000);
-    setTimeout(ntPulse, 3000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) ntPulse(); });
+    // the pulse brings the count; the old call only where the server has no pulse
+    setInterval(() => { if (!document.hidden && PULSE.off) ntPulse(); }, 20000);
+    setTimeout(() => { if (PULSE.off) ntPulse(); }, 3000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && PULSE.off) ntPulse(); });
   }
 
   // ---------------------------------------------------------------- tournaments
@@ -20534,8 +20573,10 @@ const APP_BUILD = 91;
   async function ztFlush() {
     if (ZT.busy) return;
     if (!session && !guestAlias()) { await ztHello(); if (!guestAlias()) return; }
-    const batch = ZT.q.splice(0, 50), now = Date.now();
-    ZT.busy = true;
+    const now = Date.now();
+    if (!ZT.q.length && ZT.sent && now - ZT.sent < 115000 && !ZT.away) return;
+    const batch = ZT.q.splice(0, 50);
+    ZT.busy = true; ZT.sent = now;
     try {
       await sb.rest("rpc/zx_track", { method: "POST", body: {
         p_guest: ztGid(), p_section: ZT.away ? "away" : ZT.sec, p_detail: ZT.away ? ZT.sec : (ZT.det || null),
@@ -20575,7 +20616,7 @@ const APP_BUILD = 91;
       if (document.visibilityState === "hidden") { zxT(ZT.sec, "leave", ""); ZT.away = Date.now(); ztFlush(); }
       else { const s = ZT.away ? Math.round((Date.now() - ZT.away) / 1000) : 0; ZT.away = null; zxT(ZT.sec, "back", s ? s + "s" : ""); ztFlush(); }
     });
-    setInterval(() => { if (document.visibilityState === "visible") ztFlush(); }, 30000);
+    setInterval(() => { if (document.visibilityState === "visible") ztFlush(); }, 60000);
     zxT("app", "open", "v" + APP_VERSION + " · " + ztPlat() + (session ? "" : " · " + T("بدون حساب", "no account")));
     ztHello().then(() => setTimeout(ztFlush, 800));
   }
@@ -25736,8 +25777,8 @@ const APP_BUILD = 91;
       if (t && (parseGameLink(t) || /\b1\.\s*\S/.test(t))) importGame();
     }, 0));
     initFocus();
-    setTimeout(frPulse, 2500); setInterval(frPulse, 30000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) frPulse(); });
+    setTimeout(() => frPulse(true), 2500); setInterval(frPulse, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) frPulse(true); });
     $("btnStop").onclick = stopAnalysis;
     $("btnThink").onclick = thinkHere;
     $("btnEdit").onclick = edOpen; $("fEdit").onclick = edOpen;
