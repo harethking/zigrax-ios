@@ -15107,6 +15107,7 @@ const APP_BUILD = 91;
       BT.pre = { fen, best: a.best, bestSan: a.best ? sm.get(a.best) || a.best : "", bestCp: ZX_BOT.cpOf(a.score),
                  secondCp: second && second.score ? ZX_BOT.cpOf(second.score) : null };
       BT.accept = btUserMove;
+      btControls();
     }, 20);
   }
   function btJudge(uci, san) {
@@ -15227,6 +15228,22 @@ const APP_BUILD = 91;
     if ((BT.z.side() === 0 ? "w" : "b") === BT.me) btYourTurn(); else btBotMove();
     btStatus(T("↶ رجعت نقلة — هاي المباراة صارت غير محسوبة بالتقييم", "↶ Move taken back — this game is no longer rated"));
   }
+  const btHintSlot = () => adSlot("bot_hint") ? "bot_hint" : "puzzle_hint";
+  async function btHint() {
+    const pre = BT.pre; if (!BT.on || !BT.accept || !pre || !pre.best || BT.hintBusy) return;
+    const slot = btHintSlot();
+    if (adSlotWanted(slot)) {
+      BT.hintBusy = true; btStatus(T("📺 شاهد الإعلان للنهاية حتى تاخذ التلميح…", "📺 Watch the ad to the end to get the hint…"));
+      let ok = null; try { ok = await adRewarded(slot); } finally { BT.hintBusy = false; }
+      zxT("bot", "hint_ad", ok === true ? "earned" : ok === null ? "noad" : "skipped");
+      if (!BT.on || BT.pre !== pre) return;
+      if (ok !== true) { btStatus(T("دورك — حرّك قطعة", "Your move")); toast(ok === null ? T("ما ظهر الإعلان — تأكد من النت وجرّب مرة ثانية", "No ad could be shown — check your connection and try again") : T("لازم تكمل الإعلان حتى تاخذ التلميح", "Finish the ad to get the hint")); return; }
+    }
+    BT.undone = true;
+    btDraw(BT.lastDraw);
+    BT.b.arrows([[sqIndex(pre.best.slice(0, 2)), sqIndex(pre.best.slice(2, 4)), "good"]]);
+    btStatus("💡 " + T("أفضل نقلة: ", "Best move: ") + pre.bestSan + T(" — المباراة صارت غير محسوبة بالتقييم", " — this game is no longer rated"));
+  }
   function btResign() {
     if (!BT.on) return;
     if (!BT.resignArm) { BT.resignArm = true; btControls(); return; }
@@ -15238,6 +15255,7 @@ const APP_BUILD = 91;
     if (BT.on) {
       add(T("↶ تراجع نقلة", "↶ Take back"), btUndo);
       c.lastChild.disabled = !BT.moves.some(m => m.who === "me");
+      if (BT.accept && BT.pre && BT.pre.best) add((adSlotWanted(btHintSlot()) ? "📺 " : "💡 ") + T("تلميح", "Hint"), btHint);
       add(BT.resignArm ? T("⚠️ تأكيد الاستسلام", "⚠️ Confirm resign") : T("🏳 استسلام", "🏳 Resign"), btResign, BT.resignArm);
       add(T("⇅ اقلب الرقعة", "⇅ Flip board"), () => { BT.b.flipped = !BT.b.flipped; btDraw(BT.lastDraw); });
       if (BT.moves.length) add(T("📋 نسخ PGN", "📋 Copy PGN"), () => zxCopyPgn(btPgn()));
@@ -23495,8 +23513,11 @@ const APP_BUILD = 91;
     el.hidden = false; el.style.visibility = ""; el.classList.add("adwait"); ADS.nat = name; ADS.natEl = el;
     const rect = () => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
     // wait for the screen's slide-in animation before measuring, then follow the box
-    ADS.natT = setTimeout(() => { if (ADS.nat !== name) return; const r = rect(); try { ZXAds.nativeAd(name, s.unit || "", !!ADS.cfg.test, r[0], r[1], r[2], r[3]); } catch (e) { adNativeGone(); }
-      adNativeMove(); ADS.natT = setTimeout(adNativeMove, 900); clearInterval(ADS.natI); ADS.natI = setInterval(adNativeMove, 250); }, 450);
+    const ask = () => { if (ADS.nat !== name) return;
+      if (!adNativeShouldShow(el, el.getBoundingClientRect())) { ADS.natT = setTimeout(ask, 300); return; }
+      const r = rect(); try { ZXAds.nativeAd(name, s.unit || "", !!ADS.cfg.test, r[0], r[1], r[2], r[3]); } catch (e) { adNativeGone(); }
+      adNativeMove(); ADS.natT = setTimeout(adNativeMove, 900); clearInterval(ADS.natI); ADS.natI = setInterval(adNativeMove, 250); };
+    ADS.natT = setTimeout(ask, 450);
     return true;
   }
   function adNativeShouldShow(el, r) {
