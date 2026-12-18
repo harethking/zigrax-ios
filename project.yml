@@ -7,14 +7,7 @@ options:
 packages:
   GoogleMobileAds:
     url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
-    from: 13.0.0
-  # mediation (bidding): Meta Audience Network and AppLovin compete with Google for each ad request
-  MetaAdapter:
-    url: https://github.com/googleads/googleads-mobile-ios-mediation-meta.git
-    branch: main
-  AppLovinAdapter:
-    url: https://github.com/googleads/googleads-mobile-ios-mediation-applovin.git
-    branch: main
+    from: 12.0.0
   GoogleUserMessagingPlatform:
     url: https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git
     from: 3.0.0
@@ -38,10 +31,6 @@ targets:
     dependencies:
       - package: GoogleMobileAds
       - package: GoogleUserMessagingPlatform
-      - package: MetaAdapter
-        product: MetaAdapterTarget
-      - package: AppLovinAdapter
-        product: AppLovinAdapterTarget
     entitlements:
       path: ZIGRAX/ZIGRAX.entitlements
       properties:
