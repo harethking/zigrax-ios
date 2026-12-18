@@ -23941,7 +23941,23 @@ const APP_BUILD = 91;
       FT = n; store.set("zx_ft", FT); ftApply();
     } catch (e) { }
   }
+  function ftMaint() {
+    const on = ftOff("app") && !(session && session.is_admin);
+    let m = $("zxMaint");
+    if (!on) { if (m) m.remove(); return; }
+    if (!m) {
+      m = document.createElement("div"); m.id = "zxMaint";
+      m.style.cssText = "position:fixed;inset:0;z-index:99999;background:#101218;color:#e9ecf2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:12px";
+      document.body.appendChild(m);
+      zxT("app", "maintenance", "");
+    }
+    m.innerHTML = `<div style="font-size:64px">🛠️</div><h2 style="margin:0">${T("التطبيق تحت الصيانة", "Under maintenance")}</h2>
+      <p style="max-width:420px;color:#b8bfcc;margin:0">${esc(FT.app.reason || T("نرجع بعد شوية", "Back soon"))}</p>
+      <button class="primary" id="zxMaintRe" style="margin-top:10px">↻ ${T("تحقق مرة ثانية", "Check again")}</button>`;
+    $("zxMaintRe").onclick = () => ftLoad();
+  }
   function ftApply() {
+    ftMaint();
     document.querySelectorAll("#dnav [data-page]").forEach(b => {
       const k = b.dataset.page, off = ftOff(k), sp = b.querySelector("span");
       b.classList.toggle("ftoff", off);
@@ -23950,7 +23966,7 @@ const APP_BUILD = 91;
     });
     let bar = $("ftBar");
     if (!bar) { bar = document.createElement("div"); bar.id = "ftBar"; const h = document.querySelector("header"); if (h) h.insertAdjacentElement("afterend", bar); else return; }
-    const keys = Object.keys(FT), sig = keys.map(k => k + ":" + FT[k].reason).join("|");
+    const keys = Object.keys(FT).filter(k => k !== "app"), sig = keys.map(k => k + ":" + FT[k].reason).join("|");
     if (!keys.length || store.get("zx_ft_hide", "") === sig) { bar.classList.remove("show"); return; }
     bar.innerHTML = `<span>⛔</span><div>${keys.map(k => `<b>${esc(ftName(k))}</b> ${T("متوقفة مؤقتاً", "is paused")}${FT[k].reason ? " — " + esc(FT[k].reason) : ""}`).join("<br>")}</div><button class="sm" aria-label="${T("إخفاء", "Hide")}">✕</button>`;
     bar.querySelector("button").onclick = () => { store.set("zx_ft_hide", sig); bar.classList.remove("show"); };
@@ -23974,6 +23990,7 @@ const APP_BUILD = 91;
   }
   setTimeout(() => { ftApply(); ftLoad(); }, 1500);
   setInterval(() => { if (!document.hidden) ftLoad(); }, 120000);
+  setInterval(() => { if (!document.hidden && $("zxMaint")) ftLoad(); }, 30000);
 
   // admin tab
   async function admFeatures() {
