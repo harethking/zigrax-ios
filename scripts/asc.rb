@@ -185,6 +185,12 @@ when "setup"
   puts "price schedule: #{ps['error'] ? ps['errors'].join(' | ') : 'set'}"
   ar2 = api("GET", "/v1/appInfos/#{info['id']}/ageRatingDeclaration")
   puts "age rating now: #{ar2.dig('data', 'attributes').to_json}" unless ar2["error"]
+when "certs"   # read only: which certificates and profiles exist (no names, this file is public)
+  all("/v1/certificates?limit=200").each { |c| x = c["attributes"]; puts "cert #{c["id"]} #{x["certificateType"]} until #{x["expirationDate"]}" }
+  all("/v1/profiles?limit=200&include=certificates").each { |p| x = p["attributes"]
+    cs = (p.dig("relationships", "certificates", "data") || []).map { |c| c["id"] }.join(",")
+    puts "profile #{x["profileType"]} #{x["profileState"]} made #{x["createdDate"]} #{x["name"].to_s.start_with?("ZIGRAX App Store CI") ? "(ours)" : "(other)"} certs #{cs}" }
+  all("/v1/builds?filter[app]=#{APP}&limit=3&sort=-uploadedDate").each { |b| puts "build #{b.dig("attributes", "version")} #{b.dig("attributes", "processingState")} #{b.dig("attributes", "uploadedDate")}" } rescue puts("builds: #{$!.message[0, 80]}")
 when "status"
   all("/v1/apps/#{APP}/appStoreVersions?filter[versionString]=#{OLD_VERSION},#{VERSION}").each { |v| puts "#{v.dig('attributes', 'versionString')}: #{v.dig('attributes', 'appStoreState')}" }
 when "release", "swap"
