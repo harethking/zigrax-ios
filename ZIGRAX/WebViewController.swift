@@ -4,7 +4,7 @@ import StoreKit
 
 /// Hosts ZIGRAX.html (the same page as the Android app) in a WKWebView, inside the safe area,
 /// with a strip under it that holds a banner ad only when the page asks for one.
-final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UIScrollViewDelegate {
     static let bg = UIColor(red: 0x12 / 255.0, green: 0x14 / 255.0, blue: 0x1A / 255.0, alpha: 1)
 
     private var web: WKWebView!
@@ -56,6 +56,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         web.scrollView.backgroundColor = Self.bg
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.bounces = false
+        web.scrollView.delegate = self
+        noZoom()
         web.allowsBackForwardNavigationGestures = false
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -93,6 +95,18 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         }
         web.load(URLRequest(url: url))
     }
+
+    // MARK: no zoom, ever (two fingers, fast taps, text boxes)
+
+    private func noZoom() {
+        let s = web.scrollView
+        s.pinchGestureRecognizer?.isEnabled = false
+        s.minimumZoomScale = 1
+        s.maximumZoomScale = 1
+        if s.zoomScale != 1 { s.setZoomScale(1, animated: false) }
+    }
+    func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) { scrollView.pinchGestureRecognizer?.isEnabled = false }
+    func scrollViewDidZoom(_ scrollView: UIScrollView) { if scrollView.zoomScale != 1 { scrollView.setZoomScale(1, animated: false) } }
 
     // MARK: page ↔ app
 
@@ -193,6 +207,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         pageReady = webView.url?.scheme == AssetSchemeHandler.scheme
+        noZoom()
         for (k, v) in native { setNativeValue(k, v) }
         if pageReady { Push.shared.pageReady() }
         if ProcessInfo.processInfo.arguments.contains("-zxSelfTest") { SelfTest.run(webView) }

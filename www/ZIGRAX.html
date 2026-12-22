@@ -38,7 +38,8 @@
 })();
 </script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+<script>/* no zoom anywhere: two fingers, fast taps on a button, or tapping a text box (iPhone) */["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});</script>
 <title>ZIGRAX Chess</title>
 <style>
 :root{
@@ -47,7 +48,7 @@
   --light:#e9d8b4; --dark:#a97c50; --sel:rgba(240,200,80,.55); --last:rgba(205,210,90,.45);
   --ok:#5fc48a; --bad:#ef6a6a;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;touch-action:pan-x pan-y}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 body{min-height:100vh;background:radial-gradient(1100px 520px at 50% -180px,#22283a 0%,rgba(18,20,26,0) 70%),var(--bg)}
 header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#191c25,#12141a);flex-wrap:nowrap;position:sticky;top:0;z-index:40}
@@ -1583,7 +1584,7 @@ body.pset-ext #optPieces{opacity:.45;pointer-events:none}
 .bvside{display:inline-block;padding:3px 12px;border-radius:99px;background:rgba(255,255,255,.12);color:var(--text);font-weight:700}
 .bvside.b{background:#0b0c10;border:1px solid #444}
 .bvbw{direction:ltr;width:100%;max-width:min(540px,calc(100vh - 300px));min-width:240px;margin:0 auto}
-.bvbw .board{touch-action:manipulation}
+.bvbw .board{touch-action:pan-x pan-y}
 .bvnc .coord{display:none!important}
 .bvco .coord{display:block!important;font-size:.03em}
 .bvans{display:grid;gap:10px;max-width:520px;margin:6px auto 0}
@@ -1644,7 +1645,7 @@ body.pset-ext #optPieces{opacity:.45;pointer-events:none}
 .bvdots i.on{background:var(--ok)}.bvdots i.cur{background:var(--accent);width:20px;border-radius:99px}
 .bvlcard h3{margin:0 0 6px;font-size:17px;color:var(--accent2)}.bvlcard p{margin:0 0 12px;line-height:1.9;font-size:14.5px}
 .bvlbw{width:100%;max-width:min(400px,calc(100vh - 330px));min-width:220px;margin:0 auto}
-.bvlb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1/1;direction:ltr;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.4);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.bvlb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1/1;direction:ltr;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.4);user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}
 .bvlb span{position:relative;min-width:0;min-height:0;cursor:pointer}
 .bvlb span.l{background:var(--light)}.bvlb span.d{background:var(--dark)}
 .bvlb span:before{content:"";position:absolute;inset:0;pointer-events:none}
@@ -1828,7 +1829,7 @@ body.focus #openApp.opclean .opstars{display:inline-grid;place-items:center;widt
 .stktools{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}.stktools button{padding:5px 8px;border-radius:8px}.stktools button.on{outline:2px solid #ffbe0b}
 .stktools .stkcol{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.6)}.stktools .stkcol.on{outline:3px solid #fff}
 .stktip{font-size:12px;margin:2px 0 4px}
-#cinePrevCv{touch-action:manipulation}
+#cinePrevCv{touch-action:pan-x pan-y}
 /* 1.0.96: music list in the video maker */
 .cineseg[data-k="music"]{flex-direction:column;gap:5px}
 .cineseg[data-k="music"] button{flex:none;display:flex;align-items:center;gap:9px;width:100%;padding:9px 11px;text-align:start;font-size:13.5px}

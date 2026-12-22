@@ -27,6 +27,7 @@ enum SelfTest {
         out.bridge = !!(window.ZXAds && window.ZXiOS);
         out.signIn = [...document.querySelectorAll("#authGoogleWrap .gbtn")].filter(b => !b.hidden).map(b => b.id).join(",") + (document.getElementById("authGoogleWrap").hidden ? " (hidden)" : "");
         out.ver = document.getElementById("dVer") && document.getElementById("dVer").textContent;
+        out.viewport = document.querySelector("meta[name=viewport]").content; out.touch = getComputedStyle(document.body).touchAction; out.scale = window.visualViewport ? visualViewport.scale : 1;
         out.mic = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
         out.recorder = typeof MediaRecorder !== "undefined";
         out.wasm = typeof WebAssembly === "object";
