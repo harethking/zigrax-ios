@@ -191,6 +191,22 @@ when "certs"   # read only: which certificates and profiles exist (no names, thi
     cs = (p.dig("relationships", "certificates", "data") || []).map { |c| c["id"] }.join(",")
     puts "profile #{x["profileType"]} #{x["profileState"]} made #{x["createdDate"]} #{x["name"].to_s.start_with?("ZIGRAX App Store CI") ? "(ours)" : "(other)"} certs #{cs}" }
   all("/v1/builds?filter[app]=#{APP}&limit=3&sort=-uploadedDate").each { |b| puts "build #{b.dig("attributes", "version")} #{b.dig("attributes", "processingState")} #{b.dig("attributes", "uploadedDate")}" } rescue puts("builds: #{$!.message[0, 80]}")
+when "tf"   # read only: the newest build and who can test it (counts only, this file is public)
+  40.times do
+    b = api("GET", "/v1/builds?filter[app]=#{APP}&limit=1&sort=-uploadedDate&include=buildBetaDetail,preReleaseVersion")
+    d = b["data"]&.first
+    st = d&.dig("attributes", "processingState")
+    v = (b["included"] || []).find { |x| x["type"] == "preReleaseVersions" }&.dig("attributes", "version")
+    if v == "1.0.117" && st != "PROCESSING"
+      puts "build #{v} (#{d.dig("attributes", "version")}) #{st} #{(b["included"] || []).find { |x| x["type"] == "buildBetaDetails" }&.dig("attributes", "internalBuildState")}"
+      break
+    end
+    sleep 20
+  end
+  all("/v1/betaGroups?filter[app]=#{APP}").each { |g| x = g["attributes"]
+    n = api("GET", "/v1/betaGroups/#{g["id"]}/betaTesters?limit=1").dig("meta", "paging", "total")
+    puts "group internal=#{x["isInternalGroup"]} allBuilds=#{x["hasAccessToAllBuilds"]} testers=#{n}" }
+  puts "1.0.80: #{version&.dig("attributes", "appStoreState")}"
 when "status"
   all("/v1/apps/#{APP}/appStoreVersions?filter[versionString]=#{OLD_VERSION},#{VERSION}").each { |v| puts "#{v.dig('attributes', 'versionString')}: #{v.dig('attributes', 'appStoreState')}" }
 when "release", "swap"
