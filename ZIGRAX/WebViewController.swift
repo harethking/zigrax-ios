@@ -47,6 +47,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             uc.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
         uc.add(WeakHandler(self), name: "zx")
+        uc.addUserScript(WKUserScript(source: "window.__zxNative&&__zxNative('google',\(SignIn.googleReady))", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         cfg.userContentController = uc
 
         web = WKWebView(frame: .zero, configuration: cfg)
@@ -163,6 +164,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         case "rewarded": ads.showRewarded(slot: slot, test: test)
         case "privacyOptions": ads.privacyOptions()
         case "ntAsk", "ntSetup", "ntTest": Push.shared.handle(m)
+        case "appleSignIn": SignIn.shared.host = self; SignIn.shared.startApple(nonce: m["nonce"] as? String ?? "")
+        case "googleSignIn": SignIn.shared.host = self; SignIn.shared.startGoogle(nonce: m["nonce"] as? String ?? "")
         case "vidBegin", "vidChunk", "vidEnd": Video.shared.host = self; Video.shared.handle(m)
         default: break
         }

@@ -18,6 +18,11 @@
     videoChunk: function (b64, part) { post({ fn: "vidChunk", b64: String(b64 || ""), part: part === "a" ? "a" : "v" }); return true; },
     videoEnd: function (mode, text, seq) { post({ fn: "vidEnd", mode: mode | 0, text: String(text || ""), seq: seq | 0 }); return true; },
     keepWeb: function () { },
+    // sign-in (SignIn.swift); the answer comes to window.zxGoogleEvent for both, like on Android
+    googleReady: function () { return st.google === true; },
+    googleSignIn: function (nonce) { post({ fn: "googleSignIn", nonce: String(nonce || "") }); },
+    appleReady: function () { return true; },
+    appleSignIn: function (nonce) { post({ fn: "appleSignIn", nonce: String(nonce || "") }); },
     // the App Store's own rating window (the page asks now and then; iOS decides whether it shows)
     review: function () { post({ fn: "review" }); }
   };

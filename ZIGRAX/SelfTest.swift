@@ -25,6 +25,8 @@ enum SelfTest {
         out.title = document.title;
         try { localStorage.setItem("zx_selftest", "1"); out.storage = localStorage.getItem("zx_selftest") === "1"; } catch (e) { out.storage = String(e); }
         out.bridge = !!(window.ZXAds && window.ZXiOS);
+        out.signIn = [...document.querySelectorAll("#authGoogleWrap .gbtn")].filter(b => !b.hidden).map(b => b.id).join(",") + (document.getElementById("authGoogleWrap").hidden ? " (hidden)" : "");
+        out.ver = document.getElementById("dVer") && document.getElementById("dVer").textContent;
         out.mic = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
         out.recorder = typeof MediaRecorder !== "undefined";
         out.wasm = typeof WebAssembly === "object";

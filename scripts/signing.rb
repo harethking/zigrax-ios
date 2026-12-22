@@ -31,6 +31,11 @@ when "setup"
       bid.create_capability(Spaceship::ConnectAPI::BundleIdCapability::Type::PUSH_NOTIFICATIONS)
       puts "push notifications turned on for #{BUNDLE}"
     end
+    unless caps.include?("APPLE_ID_AUTH")
+      bid.create_capability(Spaceship::ConnectAPI::BundleIdCapability::Type::APPLE_ID_AUTH,
+        settings: [{ key: "APPLE_ID_AUTH_APP_CONSENT", options: [{ key: "PRIMARY_APP_CONSENT" }] }])
+      puts "Sign in with Apple turned on for #{BUNDLE}"
+    end
   rescue => e
     warn "push capability: #{e.message}"
   end
