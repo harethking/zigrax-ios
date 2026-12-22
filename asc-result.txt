@@ -1,4 +1,9 @@
-build 1.0.117 (162) VALID READY_FOR_BETA_TESTING
-group internal=true allBuilds=true testers=2
-1.0.80: READY_FOR_SALE
-exit 0 Tue Dec 22 09:20:28 UTC 2026
+✓ version 1.0.117 created
+✓ release automatically after approval
+✓ what's new ar-SA
+builds: 162=VALID
+✓ build 162 attached
+✓ version added
+✓ SENT FOR REVIEW
+version 1.0.117: {"appStoreState":"WAITING_FOR_REVIEW","appVersionState":"WAITING_FOR_REVIEW"}
+exit 0 Tue Dec 22 09:25:58 UTC 2026
