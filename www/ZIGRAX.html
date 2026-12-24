@@ -1808,6 +1808,20 @@ body.pset-ext #optPieces{opacity:.45;pointer-events:none}
 .zschip{display:inline-block;margin-top:7px;padding:5px 14px;border-radius:99px;background:#e0a33a;color:#1a1205;font-weight:800;font-size:12.5px}
 .spinline .zshead{margin-bottom:14px}.spinline .zstrack{gap:16px}.spinline .zsstar{width:58px;height:58px}.spinline .zsstar svg{width:28px;height:28px}
 @media (prefers-reduced-motion:reduce){.zsstar.cur:after{animation:none}}
+/* 1.0.120: looks from the store: picture frames, name colours, team shields */
+.lf-gold{border-color:#ffd76a!important;box-shadow:0 0 0 2px #7a5510,0 0 9px 2px #ffcf5a99}
+.lf-fire{border-color:#ff8a2b!important;box-shadow:0 0 0 2px #8f1d0c,0 0 10px 3px #ff5a1fa6}
+.lf-ice{border-color:#a9ecff!important;box-shadow:0 0 0 2px #1b5f86,0 0 10px 3px #57c8ffa6}
+.ln-gold,.ln-ruby,.ln-sky,.ln-violet,.ln-rainbow{background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent;font-weight:800}
+.ln-gold{background-image:linear-gradient(90deg,#d99a1e,#ffd76a,#d99a1e)}.ln-ruby{background-image:linear-gradient(90deg,#e0344f,#ff7d8f,#e0344f)}
+.ln-sky{background-image:linear-gradient(90deg,#1f93d6,#6fd0ff,#1f93d6)}.ln-violet{background-image:linear-gradient(90deg,#8a4fe0,#c79bff,#8a4fe0)}
+.ln-rainbow{background-image:linear-gradient(90deg,#f0525f,#f0a63a,#3fbf77,#3fa5ea,#a56bf0)}
+.lbdg{font-style:normal;margin-inline-start:4px;color:#fff;-webkit-text-fill-color:#fff}
+.tmsp{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.75em;line-height:1;vertical-align:middle;clip-path:polygon(50% 0,100% 14%,100% 60%,50% 100%,0 60%,0 14%);padding-bottom:.18em;box-sizing:border-box}
+.tmsp i{font-style:normal;font-size:.86em}.tmsp.royal{background:linear-gradient(160deg,#ffe08a,#b87a12 55%,#5d3a05)}.tmsp.dragon{background:linear-gradient(160deg,#ff9a5a,#b3261a 55%,#4d0b0b)}.tmsp.wolf{background:linear-gradient(160deg,#bfe6ff,#3f79a8 55%,#142a44)}
+.tmbadgeE:has(.tmsp){background:none!important;border-color:transparent!important}
+#zxFx{position:fixed;inset:0;width:100%;height:100%;z-index:96;pointer-events:none}
+.sti .stpv{flex:none;width:44px;display:flex;align-items:center;justify-content:center;font-size:27px}.sti .avatar.sm{width:38px;height:38px}.sti .stbtns{flex:none;display:flex;flex-direction:column;gap:6px}.sti .sttry{min-height:36px;font-size:12.5px;padding:4px 8px}
 /* 1.0.93: smart training / star test — only the names and "analyse from here" above the board */
 body.focus #openApp.opclean .opsel{background:none;border:0;box-shadow:none;padding:0!important;margin:0 0 6px!important}
 body.focus #openApp.opclean .opsel h3,body.focus #openApp.opclean #opModes,body.focus #openApp.opclean #opSide,body.focus #openApp.opclean #opSound,body.focus #openApp.opclean #opStarBtn{display:none!important}
@@ -12752,7 +12766,7 @@ const APP_BUILD = 132;
       $("phMSub").textContent = T("لحظات…", "One moment…");
       pm.classList.add("show");
       if (typeof adNative === "function") {
-        const slot = (typeof adSlot === "function" && adSlot("photo_setup")) ? "photo_setup" : "analysis_load";
+        const slot = adNat("photo_setup");
         adNative(slot, $("phAd"));
       }
       phTimer = setInterval(() => {
@@ -13370,7 +13384,7 @@ const APP_BUILD = 132;
         <li>🚀 ${T("تحليل قوي (لعمق 30)", "Strong analysis (to depth 30)")}</li>
         <li>🔬 ${T("تحليل عميق جداً (لعمق 35)", "Very deep analysis (to depth 35)")}</li>
         <li>🧠 ${T("التحليل المعمق لأسلوبك على السيرفر (عمق 20، سريع)", "Deep style analysis on the server (depth 20, fast)")}</li>
-        <li>🚫 ${T("بدون إعلانات", "No ads")}</li>
+        <li>✨ ${T("اسمك باللون الذهبي عند كل اللاعبين", "Your name in gold for every player")}</li> <li>💡 ${T("التلميحات والحلول بدون إعلان", "Hints and solutions without ads")}</li>
         <li>🎬 ${T("إنشاء الفيديوهات بدون إعلان", "Videos without ads")}</li>
         <li>📱 ${T("يشتغل بالتطبيق على أندرويد وآيفون بنفس حسابك", "Works in the Android and iPhone apps with the same account")}</li>
       </ul>
@@ -15563,7 +15577,7 @@ const APP_BUILD = 132;
       $("pzWinClose").onclick = closeWin;
       $("pzWinNext").onclick = () => { closeWin(); pzNext(); };
       $("pzWinModal").classList.add("show");
-      if (typeof adNative === "function") adNative((typeof adSlot === "function" && adSlot("puzzle_win")) ? "puzzle_win" : "analysis_load", $("pzWinAd"));
+      if (typeof adNative === "function") adNative(adNat("puzzle_win"), $("pzWinAd"));
     }
   }
   // ===== 1.0.120: the reward puzzle. Puzzles 5, 10, 15 ... are golden: when all five of a group are solved, ZIGRAX coins
@@ -18708,8 +18722,44 @@ const APP_BUILD = 132;
     return map[m] || authErrorText(e);
   }
   const frOnline = t => t && Date.now() - new Date(t).getTime() < ONLINE_MS;
+  // ===== 1.0.120: looks bought in the store. One small list for everybody (zx_looks_get), kept ten minutes.
+  const LK = window.__zxLk = { u: {}, t: {}, at: 0, busy: false };
+  try { const c = store.get("zx_looks", null); if (c && c.u && c.t) { LK.u = c.u; LK.t = c.t; } } catch (e) {}
+  const LK_F = { gold: 1, fire: 1, ice: 1 }, LK_C = { ruby: 1, sky: 1, violet: 1, rainbow: 1 }, LK_T = { royal: "👑", dragon: "🐉", wolf: "🐺" };
+  const lkOf = name => (name && Object.prototype.hasOwnProperty.call(LK.u, name) && LK.u[name]) || null;
+  const lkFrame = name => { const l = lkOf(name); return l && LK_F[l.f] ? " lf-" + l.f : ""; };
+  const lkColor = name => { const l = lkOf(name); return !l ? "" : LK_C[l.c] ? "ln-" + l.c : l.s ? "ln-gold" : ""; };
+  const tmEm = (id, em) => { const v = LK.t[id]; return LK_T[v] ? `<span class="tmsp ${v}"><i>${LK_T[v]}</i></span>` : esc(em || "♞"); };
+  async function lkLoad(force) {
+    if (LK.busy || document.hidden || (!force && Date.now() - LK.at < 600000)) return;
+    LK.busy = true;
+    try { const d = await sb.rest("rpc/zx_looks_get", { method: "POST", body: {} }); if (d && d.u && d.t) { LK.u = d.u; LK.t = d.t; store.set("zx_looks", { u: d.u, t: d.t }); lkMe(); } } catch (e) {}
+    LK.at = Date.now(); LK.busy = false;
+  }
+  // the name next to a picture gets its colour and badge
+  function lkPaint() {
+    document.querySelectorAll("[data-lk]").forEach(a => {
+      const name = a.dataset.lk; a.removeAttribute("data-lk");
+      const l = lkOf(name); if (!l) return; const c = lkColor(name), bd = typeof ZS_BADGE === "object" && ZS_BADGE[l.b];
+      let box = a.parentElement;
+      for (let k = 0; box && k < 3; k++, box = box.parentElement) {
+        const el = [...box.querySelectorAll("b,bdi,span[dir=ltr]")].find(x => !x.children.length && x.textContent === name);
+        if (el) { if (c) el.classList.add(c); if (bd) el.insertAdjacentHTML("beforeend", `<i class="lbdg">${bd}</i>`); break; }
+      }
+    });
+  }
+  function lkMe() {
+    const n = session && session.username, a = $("avatarBtn"), d = $("dName");
+    if (a) { a.classList.remove("lf-gold", "lf-fire", "lf-ice"); const f = lkFrame(n).trim(); if (f) a.classList.add(f); }
+    if (d) { d.classList.remove("ln-gold", "ln-ruby", "ln-sky", "ln-violet", "ln-rainbow"); const c = lkColor(n); if (c && d.textContent.trim() === n) d.classList.add(c); }
+  }
+  let lkTm = 0;
+  setTimeout(() => {
+    new MutationObserver(() => { if (!lkTm) lkTm = setTimeout(() => { lkTm = 0; lkPaint(); }, 120); }).observe(document.body, { childList: true, subtree: true });
+    lkPaint(); lkMe(); lkLoad(); setInterval(lkLoad, 60000);
+  }, 7000);
   function frAvatar(av, name, cls) {
-    return `<span class="avatar ${cls || "xs"}">${av ? `<img alt="" src="${esc(av)}">` : esc((name || "?").charAt(0).toUpperCase())}</span>`;
+    return `<span class="avatar ${cls || "xs"}${lkFrame(name)}"${lkOf(name) ? ` data-lk="${esc(name)}"` : ""}>${av ? `<img alt="" src="${esc(av)}">` : esc((name || "?").charAt(0).toUpperCase())}</span>`;
   }
   const frOpp = g => { const meW = g.white === session.uid; return { id: meW ? g.black : g.white, name: meW ? g.black_name : g.white_name, av: meW ? g.black_avatar : g.white_avatar }; };
   const frMyTurn = g => g.status === "active" && ((g.plies % 2 === 0) === (g.white === session.uid));
@@ -18867,7 +18917,7 @@ const APP_BUILD = 132;
     }
     $("frGames").innerHTML = gh || `<div class="muted">${T("لا توجد مباريات بعد. تحدَّ صديقاً من القائمة.", "No games yet. Challenge a friend from the list.")}</div>`;
     if (curPage === "messages") { if (ADS.natEl === $("frGamesAd")) adNativeHide(); $("frGamesAd").hidden = true; }   // no ads next to private messages
-    if (curPage === "friends" && typeof adNative === "function" && ADS.natEl !== $("frGamesAd")) adNative((typeof adSlot === "function" && adSlot("friends_games")) ? "friends_games" : "analysis_load", $("frGamesAd"));
+    if (curPage === "friends" && typeof adNative === "function" && ADS.natEl !== $("frGamesAd")) adNative(adNat("friends_games"), $("frGamesAd"));
     // friends
     let fh = "";
     for (const f of FR.list.filter(f => f.status === "accepted")) {
@@ -20578,13 +20628,34 @@ const APP_BUILD = 132;
   }
 
   // ---- win celebration
+  function zxWinFx(kind) {
+    const old = $("zxFx"); if (old) old.remove();
+    const cv = document.createElement("canvas"); cv.id = "zxFx"; document.body.appendChild(cv);
+    const g = cv.getContext("2d"), W = innerWidth, H = innerHeight, q = Math.min(2, devicePixelRatio || 1), P = [], t0 = performance.now(), D = 3600;
+    cv.width = W * q; cv.height = H * q; g.scale(q, q); g.textAlign = "center"; g.textBaseline = "middle";
+    const R = (a, b) => a + Math.random() * (b - a), cols = ["#ffd76a", "#ff7d6a", "#7fd8ff", "#c79bff", "#8ee0a6"]; let shots = 0, last = t0;
+    if (kind !== "fireworks") for (let i = 0; i < 34; i++) P.push({ x: R(0, W), y: R(-H * .9, -20), vx: R(-14, 14), vy: R(170, 330), r: R(-1, 1), w: R(-2.4, 2.4), z: R(20, 42) });
+    const step = now => {
+      const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now; g.clearRect(0, 0, W, H);
+      if (kind === "fireworks" && t > shots * 330 && shots < 8) { const x = R(W * .15, W * .85), y = R(H * .12, H * .5), c = cols[shots++ % 5]; for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283, v = R(90, 230); P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c, l: 1 }); } }
+      const fade = Math.max(0, Math.min(1, (D - t) / 500));
+      for (const p of P) {
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.c) { p.vy += 120 * dt; p.vx *= .985; p.l -= dt * .75; if (p.l <= 0) continue; g.globalAlpha = p.l * fade; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, 2.6, 0, 6.283); g.fill(); }
+        else { p.r += p.w * dt; g.globalAlpha = fade; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.font = p.z + "px serif"; g.fillStyle = "#ffd76a"; g.fillText(kind === "crowns" ? "👑" : "♞", 0, 0); g.restore(); }
+      }
+      if (t < D && cv.isConnected) requestAnimationFrame(step); else cv.remove();
+    };
+    requestAnimationFrame(step);
+  }
+  const zxMyWin = () => { const w = session && ZS.d && ZS.uid === session.uid && ZS.d.looks && ZS.d.looks.win, v = w && new Date(w.until) > new Date() ? w.v : null; return v === "fireworks" || v === "crowns" || v === "knights" ? v : null; };
   function celebrate(title, sub) {
-    beep("win"); confetti();
+    beep("win"); const fx = zxMyWin(); if (fx) zxWinFx(fx); else confetti();
     const o = $("celebrate");
     $("celTitle").textContent = title; $("celSub").textContent = sub || "";
     o.hidden = false; o.classList.remove("go"); void o.offsetWidth; o.classList.add("go");
     clearTimeout(celebrate.t); celebrate.t = setTimeout(() => { o.hidden = true; }, 3200);
-    setTimeout(confetti, 600);
+    if (!fx) setTimeout(confetti, 600);
   }
 
   // ---- settings: music and credits
@@ -21968,7 +22039,7 @@ const APP_BUILD = 132;
     if (C9S.over) return; C9S.over = res; c9Clear();
     const win = C9S.vs === "bot" && ((res === "1-0" && C9S.me === "w") || (res === "0-1" && C9S.me === "b"));
     c9Status(`🏁 ${res} — ${why}${win ? " · 🏆 " + T("فزت!", "You won!") : ""}`, win ? "good" : res === "1/2-1/2" ? "" : "bad");
-    if (win) confetti();
+    if (win) { const fx = zxMyWin(); if (fx) zxWinFx(fx); else confetti(); }
     const G = c9Games(); G.unshift({ t: Date.now(), n: C9S.n, start: C9S.start, moves: C9S.moves.slice(), r: res, opp: C9S.vs === "bot" ? T("بوت مستوى", "Bot level") + " " + C9S.lv : T("لاعبين", "Two players"), me: C9S.me });
     store.set("zx_960_games", G.slice(0, 30));
     zxT("c960", "end", res + " " + C9S.vs + (C9S.vs === "bot" ? " L" + C9S.lv : ""));
@@ -22235,22 +22306,35 @@ const APP_BUILD = 132;
   async function zsLoad(force) { if (!session) throw new Error("auth"); if (!force && ZS.d && ZS.uid === session.uid && Date.now() - ZS.at < 30000) return ZS.d; const u = session.uid, d = await frRpc("store_get"); if (!d || !d.gift || !d.items) throw Object.assign(new Error("closed"), { status: 404 }); ZS.uid = u; return zsKeep(d); }
   async function zsUse(k) { try { const left = await frRpc("inv_use", { p_item: k }); ZS.inv.m[k] = left | 0; store.set("zx_inv", ZS.inv); return true; } catch (e) { if (e && e.message === "none") { ZS.inv.m[k] = 0; store.set("zx_inv", ZS.inv); } return false; } }
   const ZS_ITEM = {
-    sub7: ["⭐", "اشتراك أسبوعي", "Weekly membership", "7 أيام: بدون إعلانات، وتحليل أقوى", "7 days: no ads and stronger analysis"],
+    sub7: ["⭐", "اشتراك أسبوعي", "Weekly membership", "7 أيام: اسم ذهبي، تلميحات وتحليل قوي بدون إعلان", "7 days: a gold name, hints and strong analysis without ads"],
     sub30: ["🌟", "اشتراك شهري", "Monthly membership", "30 يوم: كل مميزات الاشتراك", "30 days: every membership feature"],
     sub365: ["💫", "اشتراك سنوي", "Yearly membership", "سنة كاملة بأوفر سعر", "A full year at the best price"],
     rename_team: ["🪪", "بطاقة تغيير اسم الفريق", "Team name card", "للقائد: غيّر اسم فريقك مرة وحدة", "For captains: change your team's name once"],
     hints10: ["💡", "10 تلميحات", "10 hints", "تلميح بالألغاز بدون إعلان", "Puzzle hints without an ad"],
     shield: ["🛡", "درع السلسلة", "Streak shield", "إذا فاتك يوم، يحمي سلسلة لغز اليوم", "Saves your daily puzzle streak if you miss a day"],
-    badge_crown: ["👑", "شارة التاج", "Crown badge", "تظهر يم اسمك بالبطولات 30 يوم", "Next to your name in tournaments for 30 days"],
-    badge_lion: ["🦁", "شارة الأسد", "Lion badge", "تظهر يم اسمك بالبطولات 30 يوم", "Next to your name in tournaments for 30 days"],
-    badge_bolt: ["⚡", "شارة البرق", "Bolt badge", "تظهر يم اسمك بالبطولات 30 يوم", "Next to your name in tournaments for 30 days"],
-    badge_gem: ["💎", "شارة الجوهرة", "Gem badge", "تظهر يم اسمك بالبطولات 30 يوم", "Next to your name in tournaments for 30 days"] };
+    frame_gold: ["🖼", "الإطار الذهبي", "Gold frame", "إطار حول صورتك 30 يوم", "Around your picture for 30 days"],
+    frame_fire: ["🖼", "إطار النار", "Fire frame", "إطار حول صورتك 30 يوم", "Around your picture for 30 days"],
+    frame_ice: ["🖼", "إطار الجليد", "Ice frame", "إطار حول صورتك 30 يوم", "Around your picture for 30 days"],
+    name_ruby: ["🎨", "اسم أحمر", "Ruby name", "لون اسمك عند كل اللاعبين 30 يوم", "Every player sees it for 30 days"],
+    name_sky: ["🎨", "اسم أزرق", "Sky name", "لون اسمك عند كل اللاعبين 30 يوم", "Every player sees it for 30 days"],
+    name_violet: ["🎨", "اسم بنفسجي", "Violet name", "لون اسمك عند كل اللاعبين 30 يوم", "Every player sees it for 30 days"],
+    name_rainbow: ["🌈", "اسم قوس قزح", "Rainbow name", "لون اسمك عند كل اللاعبين 30 يوم", "Every player sees it for 30 days"],
+    win_fireworks: ["🎆", "ألعاب نارية", "Fireworks", "احتفال عند فوزك، 30 يوم", "When you win, for 30 days"],
+    win_crowns: ["👑", "مطر التيجان", "Crown rain", "احتفال عند فوزك، 30 يوم", "When you win, for 30 days"],
+    win_knights: ["♞", "مطر الأحصنة", "Knight rain", "احتفال عند فوزك، 30 يوم", "When you win, for 30 days"],
+    team_royal: ["👑", "درع الملوك", "Royal shield", "للقائد: شعار وإطار لفريقك 30 يوم", "For captains: your team's emblem for 30 days"],
+    team_dragon: ["🐉", "درع التنين", "Dragon shield", "للقائد: شعار وإطار لفريقك 30 يوم", "For captains: your team's emblem for 30 days"],
+    team_wolf: ["🐺", "درع الذئب", "Wolf shield", "للقائد: شعار وإطار لفريقك 30 يوم", "For captains: your team's emblem for 30 days"],
+    badge_crown: ["👑", "شارة التاج", "Crown badge", "تظهر يم اسمك 30 يوم", "Next to your name for 30 days"],
+    badge_lion: ["🦁", "شارة الأسد", "Lion badge", "تظهر يم اسمك 30 يوم", "Next to your name for 30 days"],
+    badge_bolt: ["⚡", "شارة البرق", "Bolt badge", "تظهر يم اسمك 30 يوم", "Next to your name for 30 days"],
+    badge_gem: ["💎", "شارة الجوهرة", "Gem badge", "تظهر يم اسمك 30 يوم", "Next to your name for 30 days"] };
   // an opening star was finished: a few coins, each star once
   function zsStar(key, i) {
     if (!session) return;
     frRpc("store_opening", { p_key: String(key).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 40) + ":" + i }).then(d => { if (!d || !d.op) return; zsKeep(d); toast(`⭐ +${d.op.n} 🪙 ${T("عملات زيكراكس", "ZIGRAX coins")}`); }, () => {});
   }
-  const zsErr = e => ({ poor: T("عملاتك ما تكفي", "Not enough coins"), already: T("أخذت هدية اليوم", "You already took today's gift"), daylimit: T("خلصت إعلانات اليوم، ارجع باچر", "That's all for today, come back tomorrow"), wait: T("انتظر شوية وجرّب", "Wait a little and try again"), noitem: T("هذا الشي مو متوفر هسه", "Not available right now") })[e && e.message] || (srvMissing(e) ? T("المتجر يفتح قريباً", "The store opens soon") : frErrText(e));
+  const zsErr = e => ({ notcaptain: T("هذا لقائد الفريق فقط", "Only a team captain can buy this"), poor: T("عملاتك ما تكفي", "Not enough coins"), already: T("أخذت هدية اليوم", "You already took today's gift"), daylimit: T("خلصت إعلانات اليوم، ارجع باچر", "That's all for today, come back tomorrow"), wait: T("انتظر شوية وجرّب", "Wait a little and try again"), noitem: T("هذا الشي مو متوفر هسه", "Not available right now") })[e && e.message] || (srvMissing(e) ? T("المتجر يفتح قريباً", "The store opens soon") : frErrText(e));
   async function zsShow() {
     const box = $("stBody"); if (!box) return;
     if (!session) { box.innerHTML = `<div class="card stlog"><div class="big">🛒</div><h2>${T("متجر زيكراكس", "ZIGRAX store")}</h2><p class="muted">${T("سجّل دخول حتى تجمع عملات زيكراكس وتستبدلها باشتراك وبطاقات وشارات.", "Sign in to collect ZIGRAX coins and swap them for a membership, cards and badges.")}</p><button class="primary wide" id="stLog">${T("تسجيل الدخول", "Sign in")}</button></div>`; $("stLog").onclick = () => showAuth(true); return; }
@@ -22259,7 +22343,10 @@ const APP_BUILD = 132;
   }
   function zsDraw() {
     const d = ZS.d, g = d.gift, L = g.list, R = d.rules, P = T("عملة", "coins"), day = g.got ? g.streak : g.streak + 1;
-    const card = x => { const m = ZS_ITEM[x.k]; if (!m) return ""; const ok = d.bal >= x.p; return `<div class="sti ${/^sub/.test(x.k) ? "gold" : ""}"><i>${m[0]}</i><div><b>${T(m[1], m[2])}</b><small>${T(m[3], m[4])}</small></div><button class="${ok ? "primary" : ""}" data-buy="${x.k}" ${ok ? "" : "disabled"}>🪙 ${x.p}</button></div>`; };
+    const lkCur = kd => kd === "team" ? d.tlook : kd === "badge" ? (d.badge ? { v: d.badge.b, until: d.badge.until } : null) : d.looks && d.looks[kd];
+    const card = x => { const m = ZS_ITEM[x.k]; if (!m) return ""; const ok = d.bal >= x.p; const [kd, kv] = x.k.split("_"), cap = kd !== "team" || (d.team && d.team.cap), cur = lkCur(kd), on = cur && cur.v === kv;
+      const pv = kd === "frame" ? `<span class="avatar sm lf-${kv}">${session.avatar ? `<img alt="" src="${esc(session.avatar)}">` : esc((session.username || "?").charAt(0).toUpperCase())}</span>` : kd === "team" ? `<span class="tmsp ${kv}"><i>${LK_T[kv]}</i></span>` : m[0];
+      return `<div class="sti ${/^sub/.test(x.k) ? "gold" : ""}">${kd === "frame" || kd === "team" ? `<span class="stpv">${pv}</span>` : `<i>${pv}</i>`}<div><b${kd === "name" ? ` class="ln-${kv}" style="display:inline-block"` : ""}>${kd === "name" ? `<bdi>${esc(session.username || "")}</bdi>` : T(m[1], m[2])}</b><small>${on ? "✅ " + T("عندك لغاية", "Yours until") + " " + nwDay(cur.until) : !cap ? T("لقائد الفريق فقط", "Only for team captains") : T(m[3], m[4])}</small></div><span class="stbtns"><button class="${ok && cap ? "primary" : ""}" data-buy="${x.k}" ${ok && cap ? "" : "disabled"}>🪙 ${x.p}</button>${kd === "win" ? `<button class="sttry" data-try="${kv}">▶ ${T("شوفها", "Preview")}</button>` : ""}</span></div>`; };
     const grp = (t, f) => { const l = d.items.filter(f); return l.length ? `<div class="card"><h3>${t}</h3><div class="stg">${l.map(card).join("")}</div></div>` : ""; };
     const inv = [["rename_team", "🪪", T("بطاقة تغيير اسم الفريق", "Team name card")], ["hint", "💡", T("تلميح", "Hints")], ["shield", "🛡", T("درع السلسلة", "Streak shield")]].filter(x => d.inv[x[0]]);
     const slot = adSlotWanted("store_reward") ? "store_reward" : "puzzle_hint", ad = d.ads.left > 0 && adSlotWanted(slot);
@@ -22271,7 +22358,7 @@ const APP_BUILD = 132;
         <div class="stads">${Array.from({ length: amax }, (_, k) => k < used ? `<button class="done" disabled><span>✅</span><b>+${A.n}</b></button>` : k === used ? `<button class="primary" id="stAd"><span>🎬</span><b>+${A.n}</b></button>` : `<button disabled><span>🔒</span><b>+${A.n}</b></button>`).join("")}</div>
         <small class="muted">${A.left ? T(`باقي ${A.left} من ${amax} اليوم`, `${A.left} of ${amax} left today`) : T("خلصتها كلها اليوم، ارجع باچر 👏", "All done for today, come back tomorrow 👏")}</small></div>` : ""}
       ${d.hist.length ? `<div class="card"><h3>🧾 ${T("السجل", "History")}</h3>${d.hist.map(h => `<div class="sth"><i>${(H[h.kind] || ["•"])[0]}</i><span>${(H[h.kind] || ["", h.kind])[1]}${h.note ? ` <small dir="auto">${esc(h.kind === "buy" && ZS_ITEM[h.note] ? T(ZS_ITEM[h.note][1], ZS_ITEM[h.note][2]) : h.note)}</small>` : ""}</span><b class="${h.n > 0 ? "up" : "dn"}" dir="ltr">${h.n > 0 ? "+" : ""}${h.n}</b><small>${nwDay(h.at)}</small></div>`).join("")}</div>` : ""}`;
-    const shop = `${grp("⭐ " + T("الاشتراك", "Membership"), x => /^sub/.test(x.k))}${grp("🎫 " + T("البطاقات", "Cards"), x => /^(rename_team|hints10|shield)$/.test(x.k))}${grp("✨ " + T("الشارات", "Badges"), x => /^badge/.test(x.k))}`;
+    const shop = `${grp("⭐ " + T("الاشتراك", "Membership"), x => /^sub/.test(x.k))}${grp("🎫 " + T("البطاقات", "Cards"), x => /^(rename_team|hints10|shield)$/.test(x.k))}${grp("✨ " + T("الشارات", "Badges"), x => /^badge/.test(x.k))}${grp("🎨 " + T("لون الاسم", "Name colour"), x => /^name_/.test(x.k))}${grp("🖼 " + T("إطار الصورة", "Picture frame"), x => /^frame_/.test(x.k))}${grp("🎉 " + T("احتفال الفوز", "Win celebration"), x => /^win_/.test(x.k))}${grp("🛡️ " + T("شعار الفريق", "Team shield"), x => /^team_/.test(x.k))}`;
     const row = (ic, t, x, n, left) => `<div class="sthow"><i>${ic}</i><div><b>${t}</b><small>${x}</small></div><em>${n} 🪙${left ? `<small>${left}</small>` : ""}</em></div>`, lf = (a, b) => T(`باقي ${a} من ${b}`, `${a} of ${b} left`);
     const how = `<div class="card"><h3>❓ ${T("كيف تربح عملات زيكراكس؟", "How do you earn ZIGRAX coins?")}</h3>
       ${row("🎁", T("الهدية اليومية", "Daily gift"), T("ادخل كل يوم، وتزيد مع كل يوم متتالي", "Come every day; it grows with every day in a row"), `<span dir="ltr">${L[0]}–${L[L.length - 1]}</span>`, g.got ? "✓ " + T("اليوم", "today") : T("تنتظرك", "waiting"))}
@@ -22295,14 +22382,14 @@ const APP_BUILD = 132;
       if (ok !== true) { msg(ok === null ? T("ما ظهر الإعلان، جرّب مرة ثانية", "No ad could be shown, try again") : T("لازم تكمل الإعلان للنهاية", "Watch the ad to the end"), "bad"); return; }
       try { zsKeep(await frRpc("store_ad")); beep("ok"); zsDraw(); } catch (e) { msg(zsErr(e), "bad"); }
     };
+    document.querySelectorAll("#stBody [data-try]").forEach(b => b.onclick = () => zxWinFx(b.dataset.try));
     document.querySelectorAll("#stBody [data-buy]").forEach(b => b.onclick = async () => {
       const k = b.dataset.buy, it = d.items.find(x => x.k === k), m = ZS_ITEM[k];
-      if (b.dataset.arm !== "1") { document.querySelectorAll("#stBody [data-arm='1']").forEach(x => { x.dataset.arm = ""; x.textContent = "🪙 " + d.items.find(y => y.k === x.dataset.buy).p; }); b.dataset.arm = "1"; b.textContent = T("تأكيد؟", "Sure?"); return; }
+      if (b.dataset.arm !== "1") { document.querySelectorAll("#stBody [data-arm='1']").forEach(x => { x.dataset.arm = ""; x.textContent = "🪙 " + d.items.find(y => y.k === x.dataset.buy).p; }); b.dataset.arm = "1"; const kd = k.split("_")[0], cur = lkCur(kd); b.textContent = cur && cur.v !== k.split("_")[1] ? T("يبدّل الحالي؟", "Replace yours?") : T("تأكيد؟", "Sure?"); return; }
       b.disabled = true; const key = b.dataset.key || (b.dataset.key = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
       try {
         zsKeep(await frRpc("store_buy", { p_item: k, p_key: key })); beep("win"); confetti(); zxT("store", "buy", k); toast(`${m[0]} ${T("صار عندك", "You got")}: ${T(m[1], m[2])}`);
-        if (/^sub/.test(k) && window.zxSubRefresh) zxSubRefresh().catch(() => {});
-        zsDraw();
+        if (/^sub/.test(k) && window.zxSubRefresh) zxSubRefresh().catch(() => {}); if (/^(sub|badge|frame|name|team)/.test(k)) lkLoad(true); if (/^win_/.test(k)) zxWinFx(k.slice(4)); zsDraw();
       } catch (e) { toast("⚠️ " + zsErr(e)); b.disabled = false; b.dataset.arm = ""; b.textContent = "🪙 " + it.p; }
     });
   }
@@ -22533,7 +22620,7 @@ const APP_BUILD = 132;
     const can = rows.filter(t => t.size >= 4).length, days = Math.floor(left / 864e5), hrs = Math.floor(left % 864e5 / 36e5);
     const tabs = [1, 2, 3, 4, 5].map(i => `<button class="tmlt ${i === d.league ? "on" : ""}" data-lg="${i}" style="--lg:${TM_LG[i][3]}"><i>${TM_LG[i][0]}</i><small>${cnt(i) || "🔒"}</small></button>`).join("");
     const act = t => !on || t.id === d.team || !d.cap || d.league !== d.mine ? "" : t.size < 4 ? `<small class="muted">👥 ${t.size}/4</small>` : t.met >= 2 ? `<small class="muted">✓ ${T("مرتين", "twice")}</small>` : d.size >= 4 ? `<button class="sm primary" data-lch="${t.id}">⚔️ ${T("تحدَّ", "Challenge")}</button>` : "";
-    const table = rows.map((t, i) => `<div class="tmlr ${t.id === d.team ? "me" : ""}"><span class="lbrank">${i + 1}</span><button class="tmln" data-tm="${t.id}"><span class="tmem">${esc(t.emblem || "♞")}</span><span class="tmmain"><b dir="auto">${esc(t.name)}${t.titles ? ` <small>🏆${t.titles}</small>` : ""}</b><small>${T("لعب", "played")} ${t.lp} · ${T("فوز", "W")} ${t.lw} · ${T("تعادل", "D")} ${t.ld} · ${T("خسارة", "L")} ${t.ll}</small></span></button>${act(t)}<span class="tmlp"><b>${t.lpts}</b><small>${T("نقطة", "pts")}</small></span></div>`).join("");
+    const table = rows.map((t, i) => `<div class="tmlr ${t.id === d.team ? "me" : ""}"><span class="lbrank">${i + 1}</span><button class="tmln" data-tm="${t.id}"><span class="tmem">${tmEm(t.id, t.emblem)}</span><span class="tmmain"><b dir="auto">${esc(t.name)}${t.titles ? ` <small>🏆${t.titles}</small>` : ""}</b><small>${T("لعب", "played")} ${t.lp} · ${T("فوز", "W")} ${t.lw} · ${T("تعادل", "D")} ${t.ld} · ${T("خسارة", "L")} ${t.ll}</small></span></button>${act(t)}<span class="tmlp"><b>${t.lpts}</b><small>${T("نقطة", "pts")}</small></span></div>`).join("");
     const why = d.league !== d.mine || !d.team ? "" : d.size < 4 ? T("فريقك يحتاج 4 لاعبين حتى يلعب بالدوري. ادعُ ربعك!", "Your team needs 4 players for the league. Invite your friends!") : !d.cap ? T("قائد فريقك هو اللي يرسل التحديات ويختار الأربعة.", "Your captain sends the challenges and picks the four.") : can < 2 ? T("بعد ماكو فريق ثاني بهذي الدرجة عنده 4 لاعبين.", "No other team in this league has 4 players yet.") : "";
     tmBody().innerHTML = `<div class="card tmlhead" style="--lg:${x[3]}"><div class="admrow"><button class="sm" id="tmBack">→ ${T("الفرق", "Teams")}</button><b>🏆 ${T("دوري زيكراكس للفرق", "ZIGRAX team league")}</b></div>
       <div class="tmlts">${tabs}</div><h2>${x[0]} ${T(x[1], x[2])}${d.league === d.mine ? ` <em class="tmtag on">${T("درجتك", "Yours")}</em>` : ""}</h2>
@@ -22580,12 +22667,12 @@ const APP_BUILD = 132;
       <button class="sm primary" data-inv-ok="${i.id}">${T("قبول", "Accept")}</button><button class="sm ghost" data-inv-no="${i.id}">${T("رفض", "Decline")}</button></div>`).join("");
     const chip = (i, v) => `<span class="tmchip">${i} ${v}</span>`;
     const chips = t => `<span class="tmchips">${chip("👥", `${t.members}/10`)}${chip("🏆", t.wins)}${chip("🤝", t.draws)}${chip("✖", t.losses)}${+t.points ? chip("⭐", tmNum(t.points)) : ""}</span>`;
-    const card = t => `<button class="tmcard ${t.mine ? "mine" : ""}" data-tm="${t.id}"><span class="tmbadgeE">${esc(t.emblem || "♞")}</span><span class="tmmain"><b dir="auto">${esc(t.name)}</b>
+    const card = t => `<button class="tmcard ${t.mine ? "mine" : ""}" data-tm="${t.id}"><span class="tmbadgeE">${tmEm(t.id, t.emblem)}</span><span class="tmmain"><b dir="auto">${esc(t.name)}</b>
       <small>👑 <span dir="ltr">${esc(t.captain_name || "")}</span>${t.descr ? ` · <span dir="auto">${esc(t.descr)}</span>` : ""}</small>${chips(t)}</span>
       ${t.mine ? `<i class="tmtag on">${T("فريقي", "My team")}</i>` : t.asked ? `<i class="tmtag">⏳ ${T("طلبت", "Asked")}</i>` : t.invited ? `<i class="tmtag on">📩 ${T("دعوة", "Invite")}</i>` : !t.open ? `<i class="tmtag">🔒</i>` : !my.team ? `<i class="tmtag go">${T("انضم", "Join")}</i>` : ""}</button>`;
     let top;
     if (mine) {
-      top = `<div class="card tmmine"><div class="tmhead"><span class="tmbadgeE big">${esc(mine.emblem || "♞")}</span><span class="tmmain"><b dir="auto" class="tmname">${esc(mine.name)}</b>
+      top = `<div class="card tmmine"><div class="tmhead"><span class="tmbadgeE big">${tmEm(mine.id, mine.emblem)}</span><span class="tmmain"><b dir="auto" class="tmname">${esc(mine.name)}</b>
         <small>${my.role === "captain" ? "👑 " + T("أنت القائد", "You're the captain") : "🛡️ " + T("عضو بالفريق", "Team member")}</small>${chips(mine)}</span></div>
         ${my.live ? `<button class="primary pulse tmwide" id="tmLive">⚔️ ${T("مباراة الفريق — افتحها", "Team match — open it")}</button>` : ""}
         ${my.chal ? `<button class="tmwide tmalertb" id="tmChal">📨 ${my.chal} ${T("تحدي ينتظر ردك", "challenge(s) waiting for you")}</button>` : ""}
@@ -22659,7 +22746,7 @@ const APP_BUILD = 132;
     else if (m.status === "finished") { const r = m.winner == null ? "d" : m.winner === team ? "w" : "l";
       st = `<span class="rs ${r}">${r === "w" ? T("فوز", "Won") : r === "l" ? T("خسارة", "Lost") : T("تعادل", "Draw")}</span> <b dir="ltr">${tmNum(sMe)} - ${tmNum(sThem)}</b>`; }
     else st = `<span class="trst done">${{ declined: T("رُفض", "Declined"), cancelled: T("أُلغي", "Cancelled"), expired: T("انتهى وقته", "Expired") }[m.status] || m.status}</span>`;
-    return `<button class="trcard" data-tmm="${m.id}"><span class="tric">${esc(oem || "♞")}</span><span class="trmain"><b dir="auto">${T("ضد", "vs")} ${esc(other)}</b><small>${m.mode === "league" ? "🏆 " + T("دوري", "League") : "🤝 " + T("ودي", "Friendly")} · ♟ ${m.boards} · ${trDate(m.starts_at || m.created_at)}</small>${st}</span></button>`;
+    return `<button class="trcard" data-tmm="${m.id}"><span class="tric">${tmEm(meA ? m.team_b : m.team_a, oem)}</span><span class="trmain"><b dir="auto">${T("ضد", "vs")} ${esc(other)}</b><small>${m.mode === "league" ? "🏆 " + T("دوري", "League") : "🤝 " + T("ودي", "Friendly")} · ♟ ${m.boards} · ${trDate(m.starts_at || m.created_at)}</small>${st}</span></button>`;
   }
   function tmTeamRender() {
     const d = TM.d, t = d.t, me = session.uid, cap = d.cap, mine = d.mine;
@@ -22677,7 +22764,7 @@ const APP_BUILD = 132;
     if (session.is_admin && !mine) act += ` <button class="sm ghost" id="tmDisband">🛡 ${T("حذف الفريق (إدارة)", "Delete team (admin)")}</button>`;
     const tab = mine ? TM.tab : (TM.tab === "matches" ? "matches" : "members");
     tmBody().innerHTML = `<div class="card"><div class="admrow"><button class="sm" id="tmBack">→ ${T("كل الفرق", "All teams")}</button>${mine ? `<button class="sm ghost" id="tmShare">🔗 ${T("دعوة", "Invite")}</button>` : ""}</div>
-      <div class="tmhead"><span class="tmbadgeE big">${esc(t.emblem || "♞")}</span><span class="tmmain"><h2 class="trname" dir="auto" style="margin:4px 0">${esc(t.name)}</h2>
+      <div class="tmhead"><span class="tmbadgeE big">${tmEm(t.id, t.emblem)}</span><span class="tmmain"><h2 class="trname" dir="auto" style="margin:4px 0">${esc(t.name)}</h2>
       <span class="tmchips"><span class="tmchip">👥 ${d.members.length}/10</span><span class="tmchip">🟢 ${on}</span><span class="tmchip">🏆 ${t.wins}</span><span class="tmchip">🤝 ${t.draws}</span><span class="tmchip">✖ ${t.losses}</span>${t.league ? tmLg(t.league) : `<span class="tmchip">⭐ ${tmNum(t.points)}</span>`}${t.titles ? `<span class="tmchip">🏆 ${T("بطل", "titles")} ${t.titles}</span>` : ""}${t.open ? "" : `<span class="tmchip">🔒</span>`}</span></span></div>
       ${t.descr ? `<div class="note" dir="auto">${esc(t.descr)}</div>` : ""}
       ${incoming.length && cap ? `<div class="tmalert">📨 ${incoming.length} ${T("تحدي ينتظر ردك — شوف المباريات", "challenge(s) waiting for you — see Matches")}</div>` : ""}
@@ -22819,9 +22906,9 @@ const APP_BUILD = 132;
     else if (m.status === "finished") st = `<span class="trst done">🏁 ${m.winner == null ? T("تعادل", "Draw") : `${T("الفائز", "Winner")}: <b dir="auto">${esc(m.winner === m.team_a ? m.name_a : m.name_b)}</b>`}${+m.score_a === +m.score_b && m.winner != null ? ` (${T("كسر التعادل", "tiebreak")})` : ""}</span>`;
     else st = `<span class="trst done">${{ declined: T("رفضوا التحدي", "Challenge declined"), cancelled: T("أُلغيت", "Cancelled"), expired: T("انتهى وقت التحدي", "Challenge expired") }[m.status] || m.status}</span>`;
     const total = tmTotal(m.boards);
-    const head = `<div style="text-align:center;margin-top:6px">${m.mode === "league" ? tmLg(m.league || 1) : `<span class="tmchip">🤝 ${T("تحدي ودي", "Friendly")}</span>`}</div><div class="tmscore"><div class="tmside ${side === "a" ? "me" : ""}"><span class="tmem big">${esc(m.emblem_a || "♞")}</span><b dir="auto">${esc(m.name_a)}</b></div>
+    const head = `<div style="text-align:center;margin-top:6px">${m.mode === "league" ? tmLg(m.league || 1) : `<span class="tmchip">🤝 ${T("تحدي ودي", "Friendly")}</span>`}</div><div class="tmscore"><div class="tmside ${side === "a" ? "me" : ""}"><span class="tmem big">${tmEm(m.team_a, m.emblem_a)}</span><b dir="auto">${esc(m.name_a)}</b></div>
       <div class="tmpts"><b>${tmPair(tmNum(m.score_a), tmNum(m.score_b), ":")}</b><small>${T("من", "of")} ${total} · ${m.boards} ${T("رقع", "boards")}</small></div>
-      <div class="tmside ${side === "b" ? "me" : ""}"><span class="tmem big">${esc(m.emblem_b || "♞")}</span><b dir="auto">${esc(m.name_b)}</b></div></div>`;
+      <div class="tmside ${side === "b" ? "me" : ""}"><span class="tmem big">${tmEm(m.team_b, m.emblem_b)}</span><b dir="auto">${esc(m.name_b)}</b></div></div>`;
     let act = "";
     if (d.my_game) act += `<button class="primary pulse" id="tmMyGame">♟ ${T("العب رقعتك الآن", "Play your board now")}</button>`;
     if (m.status === "pending" && capMine && side === "b") act += `<button class="primary" id="tmAcc">✅ ${T("قبول التحدي", "Accept challenge")}</button><button class="sm ghost" id="tmDec">${T("رفض", "Decline")}</button>`;
@@ -23343,7 +23430,7 @@ const APP_BUILD = 132;
     const ko = t.format === "ko";
     const table = d.players.length ? `<table class="admtbl trtbl"><tr><th>#</th><th>${T("اللاعب", "Player")}</th><th>${T("نقاط", "Pts")}</th>${ko ? "" : `<th title="Buchholz">${T("كسر التعادل", "TB")}</th>`}<th>${T("ف/ت/خ", "W/D/L")}</th></tr>
       ${d.players.map(p => `<tr class="${p.id === me ? "merow" : ""} ${p.active ? "" : "outrow"}"><td>${t.status === "open" ? "•" : p.rank === 1 && t.status === "finished" ? "🥇" : p.rank === 2 && t.status === "finished" ? "🥈" : p.rank === 3 && t.status === "finished" ? "🥉" : p.rank}</td>
-        <td class="pl">${frAvatar(p.avatar, p.name)} <span dir="ltr">${esc(p.name)}</span>${ZS_BADGE[p.bd] ? " " + ZS_BADGE[p.bd] : ""}${p.streak >= 2 && t.format === "arena" ? " 🔥" : ""}${!p.active && t.status === "running" ? ` <small>${ko ? T("خرج", "out") : p.aw ? T("غير متصل", "offline") : T("انسحب", "left")}</small>` : ""}</td>
+        <td class="pl">${frAvatar(p.avatar, p.name)} <span dir="ltr">${esc(p.name)}</span>${p.streak >= 2 && t.format === "arena" ? " 🔥" : ""}${!p.active && t.status === "running" ? ` <small>${ko ? T("خرج", "out") : p.aw ? T("غير متصل", "offline") : T("انسحب", "left")}</small>` : ""}</td>
         <td><b>${+p.score}</b></td>${ko ? "" : `<td>${+p.tb}</td>`}<td>${p.w}/${p.d}/${p.l}</td></tr>`).join("")}</table>` : `<div class="muted">${T("لا يوجد لاعبون بعد.", "No players yet.")}</div>`;
     let act = "";
     // 1.0.112: reserves
@@ -23959,7 +24046,7 @@ const APP_BUILD = 132;
       $("daMStop").onclick = () => { DA.run = false; zxT("deep", "stop", ""); };
       dm.classList.add("show");
       if (typeof adNative === "function") {
-        const slot = (typeof adSlot === "function" && adSlot("deep_load")) ? "deep_load" : "analysis_load";
+        const slot = adNat("deep_load");
         adNative(slot, $("daAd"));
       }
     }
@@ -27024,7 +27111,7 @@ const APP_BUILD = 132;
   };
   function lbAvatar(p, big) {
     const s = big ? "lbav big" : "lbav";
-    return `<span class="${s}">${p.av && /^data:image\/(png|jpe?g|webp|gif);base64,/.test(p.av) ? `<img alt="" src="${esc(p.av)}">` : `<b>${esc((p.name || "?").charAt(0).toUpperCase())}</b>`}</span>`;
+    return `<span class="${s}${lkFrame(p.name)}">${p.av && /^data:image\/(png|jpe?g|webp|gif);base64,/.test(p.av) ? `<img alt="" src="${esc(p.av)}">` : `<b>${esc((p.name || "?").charAt(0).toUpperCase())}</b>`}</span>`;
   }
   const lbVal = (t, p) => t === "bk" ? `${Number(p.v).toLocaleString("en")} <small>👑</small>` : t === "dev" ? `${Number(p.v).toLocaleString("en")} <small>${t9("lb_pts")}</small>` : t === "pz" ? `${p.v} <small>${T("لغز", "solved")}</small>` : t === "act" ? `${Number(p.v).toLocaleString("en")} <small>XP</small>` : `${p.v}`;
   const lbSub = (t, p) => t === "bk" ? `🎯 ${p.v2 | 0}% · ${p.runs | 0} ${T("جولة", "runs")}` : t === "dev" ? `♟ ${p.op | 0} · 🧩 ${p.pz | 0} · ♚ ${p.eg | 0} · 🔍 ${p.an | 0}` : t === "pz" ? `⭐ ${p.v2}` : t === "act" ? `${p.v2} ${T("يوم", p.v2 === 1 ? "day" : "days")}` : `${p.v2} ${T("مباراة", "games")}`;
@@ -28870,7 +28957,7 @@ const APP_BUILD = 132;
       await mgDrop(k, A0[k]);
       mgSetAccounts(k === "cc" ? "" : A0.cc, k === "li" ? "" : A0.li);
       ntApply(); mgRender(); });
-    if (curPage === "games" && $("mgGamesAd") && typeof adNative === "function") adNative((typeof adSlot === "function" && adSlot("mygames_list")) ? "mygames_list" : "analysis_load", $("mgGamesAd"));
+    if (curPage === "games" && $("mgGamesAd") && typeof adNative === "function") adNative(adNat("mygames_list"), $("mgGamesAd"));
     box.querySelectorAll("[data-mgtab]").forEach(b => b.onclick = () => { MG.tab = b.dataset.mgtab; zxT("games", "tab", MG.tab); mgRender(); });
     const nta = $("mgNt"); if (nta) nta.onclick = () => ntAsk();
     const now = $("mgNow"); if (now) now.onclick = () => mgSync(true);
@@ -29269,10 +29356,10 @@ const APP_BUILD = 132;
     // podium order: 2nd, 1st, 3rd
     const pod = [top[1], top[0], top[2]].map((p, k) => p ? `<div class="lbpod p${[2, 1, 3][k]}${p.me ? " me" : ""}" style="--d:${[0.15, 0, 0.3][k]}s">
         ${[2, 1, 3][k] === 1 ? `<span class="lbcrown">👑</span>` : ""}${lbAvatar(p, true)}
-        <div class="lbname" dir="auto">${esc(p.name)}</div><div class="lbv">${lbVal(t, p)}</div>
+        <div class="lbname ${lkColor(p.name)}" dir="auto">${esc(p.name)}</div><div class="lbv">${lbVal(t, p)}</div>
         <div class="lbstep"><span>${["🥈", "🥇", "🥉"][k]}</span></div></div>` : `<div class="lbpod empty"></div>`).join("");
     const list = rest.map((p, i) => `<div class="lbrow${p.me ? " me" : ""}" style="--d:${(0.35 + i * 0.05).toFixed(2)}s">
-        <span class="lbrank">${p.r}</span>${lbAvatar(p)}<div class="lbwho"><b dir="auto">${esc(p.name)}</b><small>${lbSub(t, p)}</small></div><span class="lbv">${lbVal(t, p)}</span></div>`).join("");
+        <span class="lbrank">${p.r}</span>${lbAvatar(p)}<div class="lbwho"><b dir="auto" class="${lkColor(p.name)}">${esc(p.name)}</b><small>${lbSub(t, p)}</small></div><span class="lbv">${lbVal(t, p)}</span></div>`).join("");
     let mine = "";
     if (session && me) {
       const r = t === "bk" ? (bkMe && bkMe.r) : t === "dev" ? me.r_dev : t === "pz" ? me.r_pz : t === "act" ? me.r_act : me.r_rt;
@@ -29360,7 +29447,7 @@ const APP_BUILD = 132;
   window.__zxBr = { ok: adBreakOk, go: adBreak, cfg: ADBR };
   // a native ad box inside a list or report: the named slot, or the analysis one when the slot is not set up
   const adBoxHtml = (id, h) => `<div class="rvad adbox" id="${id}" hidden style="height:${h || 250}px"><span>${T("إعلان", "Ad")}</span></div>`;
-  function adBox(slot, id) { const el = $(id); if (!el || typeof adNative !== "function") return; adNative(adSlot(slot) ? slot : "analysis_load", el); }
+  function adBox(slot, id) { const el = $(id); if (!el || typeof adNative !== "function") return; adNative(adNat(slot), el); }
   const adsNative = () => typeof window.ZXAds === "object" && window.ZXAds !== null;
   async function adsLoad() {
     try { const b = session && session.is_admin ? null : await pubBoot(); ADS.cfg = b ? b.ads : await sb.rest("rpc/zx_ads_config", { method: "POST", body: {} }); } catch (e) { return; }
@@ -29378,8 +29465,10 @@ const APP_BUILD = 132;
     const w = ADS.wait[e.slot];
     if (w && (e.ev === "closed" || e.ev === "failed")) { delete ADS.wait[e.slot]; w(e); }
   };
+  // the slot itself when it is set up (on or off), the analysis one only for a slot nobody has made
+  const adNat = name => ADS.cfg && ADS.cfg.slots && ADS.cfg.slots[name] ? name : "analysis_load";
   function adSlot(name) {
-    if (window.ZXSUB && ZXSUB.active) return null;
+    if (window.ZXSUB && ZXSUB.active && name !== "store_reward") return null;   // members: only the reward ads they choose in the store
     const c = ADS.cfg; if (!c || !c.on || !ADS.ready || !adsNative()) return null;
     const s = c.slots && c.slots[name]; return s && s.on ? s : null;
   }
@@ -29457,7 +29546,7 @@ const APP_BUILD = 132;
   }
   const adRewardAvailable = name => !!adSlot(name) && adSlot(name).type === "rewarded";
   // the slot is switched on for this (Android) app, whether or not an ad can be shown right now
-  const adSlotWanted = name => { if ((session && session.is_admin) || (window.ZXSUB && ZXSUB.active)) return false; const c = ADS.cfg, s = c && c.on && c.slots && c.slots[name]; return !!(s && s.on && s.type === "rewarded" && adsNative()); };
+  const adSlotWanted = name => { if ((session && session.is_admin) || (window.ZXSUB && ZXSUB.active && name !== "store_reward")) return false; const c = ADS.cfg, s = c && c.on && c.slots && c.slots[name]; return !!(s && s.on && s.type === "rewarded" && adsNative()); };
   // ---- 1.0.80: ad blockers. A rewarded feature (video, watermark, hints) needs its ad; when Google's ad
   // servers can't be reached but the internet works, an ad blocker or ad-blocking DNS is on.
   async function adBlockCheck() {
@@ -32454,7 +32543,7 @@ const APP_BUILD = 132;
     if (which === "openings") { if (!OP.oz) initOpenings(); OP.ob.fit(); }
     else if (which === "puzzles") { if (!PZ.z) initPuzzles(); PZ.b.fit(); lbStrip(); }
     else if (which === "endgames") { if (!EG.z) initEndgames(); EG.b.fit(); setTimeout(egPathOpen, 150); }
-    else if (which === "courses") { if (!COURSES_SOON) { if (!CO.z) initCourses(); CO.b.fit(); if ($("coBottomAd") && typeof adNative === "function") adNative((typeof adSlot === "function" && adSlot("courses_bottom")) ? "courses_bottom" : "analysis_load", $("coBottomAd")); } }
+    else if (which === "courses") { if (!COURSES_SOON) { if (!CO.z) initCourses(); CO.b.fit(); if ($("coBottomAd") && typeof adNative === "function") adNative(adNat("courses_bottom"), $("coBottomAd")); } }
     else if (which === "bot") { if (!BT.z) initBot(); BT.b.fit(); }
     else if (which === "friends" || which === "messages") initFriends();
     else if (which === "books") { bkInit(); bkShow(); sbShelf(); bkTourMaybe(); }
