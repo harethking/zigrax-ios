@@ -1831,6 +1831,7 @@ body.pset-ext #optPieces{opacity:.45;pointer-events:none}
 #lookBody{overflow-y:auto;flex:1;padding:12px 0 22px;min-height:0}.lkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
 .lkt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:14px;font-size:12.5px}.lkt.on{border:2px solid var(--accent);background:rgba(224,163,58,.14)}.lkb{display:block;width:64px;height:64px;border-radius:10px}.lkp{background:linear-gradient(135deg,var(--light) 50%,var(--dark) 0);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:30px}.lkp img{width:32px;height:32px}.lkp em{font-style:normal;font-size:32px;line-height:1;-webkit-text-stroke:.6px #555}.lkadd{border:1px dashed var(--accent);margin-bottom:12px}.lookcard .sttabs{grid-template-columns:1fr 1fr}
 .pchelp{max-width:440px!important;max-height:90vh;overflow-y:auto}.pchelp h3{margin:0 0 8px}.pchelp ol{margin:0 0 10px;padding-inline-start:20px;line-height:1.75;font-size:14.5px}.pcg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0;direction:ltr}.pcc{border:1px solid var(--line);border-radius:10px;padding:5px 2px;text-align:center;background:#8f8a80}.pcc svg,.pcc img{width:32px;height:32px;display:block;margin:0 auto;object-fit:contain}.pcc b{display:block;font-size:14px;color:#12141a}.pcc small{font-size:10.5px;color:#23252d}.pcc.no{border:2px solid #ef4a4a}.pcc.no svg{opacity:.3}
+.sttabs.four{grid-template-columns:repeat(4,minmax(0,1fr))}.sttabs.four button{font-size:12px}#stAdm{display:grid;gap:16px}.zsa{display:grid;grid-template-columns:1fr 92px;gap:8px 10px;align-items:center;margin-top:6px}.zsa label{font-size:14px;line-height:1.4}.zsa input{width:100%;min-height:42px;text-align:center;box-sizing:border-box}.zsa3{display:grid;grid-template-columns:1fr 84px 46px;gap:8px;align-items:center;margin-top:8px}.zsa3 input[type=number]{width:100%;min-height:42px;text-align:center;box-sizing:border-box}.zsa3 input[type=checkbox]{width:24px;height:24px;margin:auto}
 .sti .stpv{flex:none;width:44px;display:flex;align-items:center;justify-content:center;font-size:27px}.sti .avatar.sm{width:38px;height:38px}.sti .stbtns{flex:none;display:flex;flex-direction:column;gap:6px}.sti .sttry{min-height:36px;font-size:12.5px;padding:4px 8px}
 /* 1.0.93: smart training / star test — only the names and "analyse from here" above the board */
 body.focus #openApp.opclean .opsel{background:none;border:0;box-shadow:none;padding:0!important;margin:0 0 6px!important}
@@ -20546,7 +20547,7 @@ const APP_BUILD = 132;
   // ===== 1.0.120: board and pieces, one tap from every page that has a board
   const LKS = { tab: "theme", b: null }, LOOK_ON = ["analysis", "coach", "openings", "puzzles", "endgames", "courses", "bot", "friends", "reps", "tournaments", "c960", "calc", "board", "mind", "plan", "live", "events", "books", "deep"];
   function lookBtn() {
-    const b = $("hdrLook"); if (!b) return; const on = LOOK_ON.includes(curPage); b.hidden = !on; document.body.classList.toggle("haslook", on);
+    const b = $("hdrLook"); if (!b) return; const on = LOOK_ON.includes(curPage); b.hidden = !on; document.body.classList.toggle("haslook", on); if (!on && $("lookTip")) $("lookTip").remove();
     if (on && !store.get("zx_look_tip", 0) && !document.querySelector(".modal.show,.sfnews,#authScreen:not([hidden])") && !$("lookTip")) {
       const t = document.createElement("div"); t.id = "lookTip"; t.textContent = T("غيّر الرقعة والقطع من هنا", "Change the board and pieces here"); document.body.appendChild(t);
       const r = b.getBoundingClientRect(); if (!r.width) { t.remove(); return; } t.style.top = r.bottom + 10 + "px"; t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, r.left + r.width / 2 - t.offsetWidth / 2)) + "px"; t.style.setProperty("--ax", r.left + r.width / 2 - t.getBoundingClientRect().left + "px");
@@ -22437,6 +22438,46 @@ const APP_BUILD = 132;
   async function zsWear(k, on) {
     try { zsKeep(await frRpc("look_set", { p_item: k, p_on: on })); lkLoad(true); beep("ok"); return true; } catch (e) { toast("⚠️ " + zsErr(e)); return false; }
   }
+  // the admin's own tab: every amount, every price, and coins for any player (server: adm_store, adm_store_set, adm_pts_give)
+  const ZSA = [[["🏅", "البطولة الرسمية", "Official tournament"], [["t1", "🥇 الأول", "1st"], ["t2", "🥈 الثاني", "2nd"], ["t3", "🥉 الثالث", "3rd"], ["play", "مشاركة (مباراتين كاملة)", "Taking part (two full games)"], ["minp", "أقل عدد لاعبين حتى تنصرف الجوائز", "Fewest players for prizes"]]],
+    [["🛡️", "دوري الفرق", "Team league"], [["lw", "فوز، لكل لاعب", "Win, each player"], ["ld", "تعادل، لكل لاعب", "Draw, each player"], ["s1", "نهاية الموسم: الفريق الأول", "Season: 1st team"], ["s2", "نهاية الموسم: الثاني", "Season: 2nd"], ["s3", "نهاية الموسم: الثالث", "Season: 3rd"]]],
+    [["🧩", "الألغاز والافتتاحيات", "Puzzles and openings"], [["pz", "لغز المكافأة (والإعلان يضاعفه)", "Reward puzzle (an ad doubles it)"], ["pzd", "كم لغز مكافأة باليوم", "Reward puzzles a day"], ["op", "نجمة افتتاح", "Opening star"], ["opd", "كم نجمة باليوم", "Stars a day"]]],
+    [["👑", "ملك الرقعة (كل أسبوع)", "Board King (weekly)"], [["k1", "الأول", "1st"], ["k2", "الثاني", "2nd"], ["k3", "الثالث", "3rd"]]],
+    [["🎬", "الإعلانات والدعوات", "Ads and invitations"], [["ad", "عملات الإعلان الواحد", "Coins for an ad"], ["ads", "كم إعلان باليوم", "Ads a day"], ["inv", "مكافأة الدعوة", "Invitation reward"], ["invn", "كل كم صديق", "For every … friends"]]]];
+  async function zsAdm() {
+    const box = $("stAdm"); if (!box) return; box.innerHTML = `<div class="card muted">${T("جاري التحميل…", "Loading…")}</div>`;
+    let a; try { a = await frRpc("adm_store"); } catch (e) { box.innerHTML = `<div class="card"><div class="msg bad">${esc(zsErr(e))}</div></div>`; return; }
+    if (!$("stAdm")) return; const P = T("عملة", "coins");
+    box.innerHTML = `<div class="card"><h3>🪙 ${T("أعطِ عملات لأي لاعب", "Give coins to any player")}</h3>
+        <input id="zaU" dir="ltr" autocomplete="off" placeholder="${T("اسم المستخدم", "Username")}" style="width:100%;margin-top:8px"><div class="row" style="margin-top:8px"><input id="zaN" type="number" inputmode="numeric" placeholder="${T("العدد", "How many")}" style="flex:1;min-width:0"><input id="zaT" maxlength="80" placeholder="${T("السبب (اختياري)", "Reason (optional)")}" style="flex:2;min-width:0"></div>
+        <div class="row" style="margin-top:8px"><button class="primary" id="zaGive">➕ ${T("أعطِ", "Give")}</button><button id="zaTake">➖ ${T("اخصم", "Take")}</button></div><div class="msg" id="zaMsg"></div><small class="muted">${T("يوصله إشعار بالعدد والسبب. الخصم ما ينزل الرصيد تحت الصفر.", "The player gets a notification. Taking never goes below zero.")}</small></div>
+      <div class="card"><h3>🎚 ${T("كم عملة لكل شي", "Coins for everything")}</h3>${ZSA.map(([h, l]) => `<div class="lbl" style="margin-top:14px">${h[0]} ${T(h[1], h[2])}</div><div class="zsa">${l.filter(x => a.cfg[x[0]] !== undefined).map(x => `<label for="za_${x[0]}">${T(x[1], x[2])}</label><input id="za_${x[0]}" data-zc="${x[0]}" type="number" inputmode="numeric" min="0" max="9999" value="${a.cfg[x[0]]}">`).join("")}</div>`).join("")}
+        <div class="lbl" style="margin-top:14px">🎁 ${T("الهدية اليومية (يوم 1 إلى 7)", "Daily gift (day 1 to 7)")}</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">${Array.from({ length: 7 }, (_, i) => `<input data-zd="${i}" type="number" inputmode="numeric" min="1" max="999" value="${a.cfg.daily[Math.min(i, a.cfg.daily.length - 1)]}" style="width:100%;min-width:0;text-align:center;padding:8px 2px;box-sizing:border-box">`).join("")}</div>
+        <button class="primary wide" id="zaSave" style="margin-top:14px">💾 ${T("احفظ العملات", "Save the amounts")}</button><div class="msg" id="zaCMsg"></div></div>
+      <div class="card"><h3>🏷 ${T("أسعار المتجر", "Store prices")}</h3><div class="zsa3"><small class="muted">${T("الشي", "Item")}</small><small class="muted" style="text-align:center">${T("السعر", "Price")}</small><small class="muted" style="text-align:center">${T("ظاهر", "On")}</small></div>${a.items.map(i => { const m = ZS_ITEM[i.key]; return `<div class="zsa3"><label for="zp_${i.key}">${m ? m[0] + " " + T(m[1], m[2]) : esc(i.key)}</label><input id="zp_${i.key}" type="number" inputmode="numeric" min="1" max="1000000" value="${i.price}"><input type="checkbox" data-zo="${i.key}" ${i.on_off ? "checked" : ""} aria-label="${T("ظاهر", "On")}"></div>`; }).join("")}
+        <button class="primary wide" id="zaPSave" style="margin-top:14px">💾 ${T("احفظ الأسعار", "Save the prices")}</button><div class="msg" id="zaPMsg"></div></div>`;
+    const err = e => ({ nouser: T("ما لكيت هذا الاسم", "No player with this name"), zerobal: T("رصيده صفر أصلاً", "The balance is already zero"), badinput: T("الرقم غير صالح", "That number isn't valid") })[e && e.message] || zsErr(e);
+    const give = async sg => {
+      const u = $("zaU").value.trim(), n = Math.abs(parseInt($("zaN").value, 10) || 0); if (!u || !n) { setMsg("zaMsg", "bad", T("اكتب الاسم والعدد", "Enter the name and the number")); return; }
+      $("zaGive").disabled = $("zaTake").disabled = true;
+      try { const b = await frRpc("adm_pts_give", { p_username: u, p_n: sg * n, p_note: $("zaT").value.trim() || null }); setMsg("zaMsg", "ok", "✅ " + T(`تم. رصيد ${u} هسه ${b} ${P}`, `Done. ${u} now has ${b} coins`)); $("zaN").value = ""; if (session.username && u.toLowerCase() === session.username.toLowerCase()) ZS.at = 0; } catch (e) { setMsg("zaMsg", "bad", err(e)); }
+      if ($("zaGive")) $("zaGive").disabled = $("zaTake").disabled = false;
+    };
+    $("zaGive").onclick = () => give(1); $("zaTake").onclick = () => give(-1);
+    $("zaSave").onclick = async () => {
+      const c = {}; let bad = false; box.querySelectorAll("[data-zc]").forEach(i => { const v = i.value.trim(); if (!/^\d{1,4}$/.test(v) || (i.dataset.zc === "invn" && +v < 1)) bad = true; else if (+v !== a.cfg[i.dataset.zc]) c[i.dataset.zc] = +v; });
+      const dl = [...box.querySelectorAll("[data-zd]")].map(i => i.value.trim()); if (dl.some(v => !/^\d{1,3}$/.test(v) || +v < 1)) bad = true; else if (dl.map(Number).join() !== a.cfg.daily.join()) c.daily = dl.map(Number);
+      if (bad) { setMsg("zaCMsg", "bad", T("اكو رقم غلط. الأرقام من 0 إلى 9999، والهدية اليومية من 1.", "A number is wrong: 0 to 9999, and daily gifts from 1.")); return; }
+      if (!Object.keys(c).length) { setMsg("zaCMsg", "", T("ما تغير شي", "Nothing changed")); return; }
+      $("zaSave").disabled = true; try { a = await frRpc("adm_store_set", { p: { cfg: c } }); setMsg("zaCMsg", "ok", "✅ " + T("انحفظت، وتطبقت على الكل من هسه", "Saved; it applies to everyone now")); ZS.at = 0; zsLoad(true).catch(() => {}); } catch (e) { setMsg("zaCMsg", "bad", err(e)); } if ($("zaSave")) $("zaSave").disabled = false;
+    };
+    $("zaPSave").onclick = async () => {
+      const ch = a.items.map(i => ({ item: i.key, price: +$("zp_" + i.key).value, on: box.querySelector(`[data-zo="${i.key}"]`).checked, o: i })).filter(x => x.price !== x.o.price || x.on !== x.o.on_off);
+      if (ch.some(x => !(x.price >= 1 && x.price <= 1000000 && x.price % 1 === 0))) { setMsg("zaPMsg", "bad", T("اكو سعر غلط", "A price is wrong")); return; }
+      if (!ch.length) { setMsg("zaPMsg", "", T("ما تغير شي", "Nothing changed")); return; }
+      $("zaPSave").disabled = true; try { for (const x of ch) a = await frRpc("adm_store_set", { p: { item: x.item, price: x.price, on: x.on } }); setMsg("zaPMsg", "ok", "✅ " + T("انحفظت الأسعار", "Prices saved")); zsLoad(true).catch(() => {}); } catch (e) { setMsg("zaPMsg", "bad", err(e)); } if ($("zaPSave")) $("zaPSave").disabled = false;
+    };
+  }
   // "my things" on the profile page: all that was bought or is held, and what is worn now
   function zsMine() {
     const c = $("pfOwn"); if (!c) return; c.hidden = !session; if (!session) return;
@@ -22525,8 +22566,9 @@ const APP_BUILD = 132;
       <small class="muted">${T("العملات ما تنباع وما تنتقل لحساب ثاني.", "Coins can't be sold or moved to another account.")}</small></div>`;
     $("stBody").innerHTML = `<div class="card sthead"><div class="stbal"><span>🪙</span><b>${d.bal}</b><small>${T("عملة زيكراكس", "ZIGRAX coins")}</small></div>
         <div class="stme">${d.sub ? `<span>⭐ ${T("اشتراكك لغاية", "Member until")} ${nwDay(d.sub)}</span>` : ""}${d.badge ? `<span>${ZS_BADGE[d.badge.b] || ""} ${T("شارتك", "Your badge")}</span>` : ""}${inv.map(x => `<span>${x[1]} ${x[2]} × ${d.inv[x[0]]}</span>`).join("")}</div></div>
-      <div class="sttabs">${[["gifts", "🎁 " + T("مكافآتك", "Rewards")], ["shop", "🛒 " + T("المتجر", "Shop")], ["how", "❓ " + T("كيف تربح", "How to earn")]].map(t => `<button data-stt="${t[0]}" class="${t[0] === tab ? "on" : ""}">${t[1]}</button>`).join("")}</div>
-      ${tab === "gifts" ? gifts : tab === "shop" ? shop : how}`;
+      <div class="sttabs ${session.is_admin ? "four" : ""}">${[["gifts", "🎁 " + T("مكافآتك", "Rewards")], ["shop", "🛒 " + T("المتجر", "Shop")], ["how", "❓ " + T("كيف تربح", "How to earn")]].concat(session.is_admin ? [["adm", "🛠 " + T("إدارة", "Manage")]] : []).map(t => `<button data-stt="${t[0]}" class="${t[0] === tab ? "on" : ""}">${t[1]}</button>`).join("")}</div>
+      ${tab === "gifts" ? gifts : tab === "shop" ? shop : tab === "adm" && session.is_admin ? `<div id="stAdm"></div>` : how}`;
+    if (tab === "adm" && session.is_admin) zsAdm();
     const msg = (t, c) => { const m = $("stMsg"); if (m) { m.className = "msg " + (c || ""); m.textContent = t; } };
     document.querySelectorAll("#stBody [data-stt]").forEach(b => b.onclick = () => { ZS.tab = b.dataset.stt; zsDraw(); });
     if ($("stGift")) $("stGift").onclick = async () => { $("stGift").disabled = true; try { zsKeep(await frRpc("store_gift")); beep("win"); confetti(); zxT("store", "gift", String(ZS.d.gift.streak)); zsDraw(); } catch (e) { msg(zsErr(e), "bad"); if (e && e.message === "already") zsLoad(true).then(zsDraw).catch(() => {}); } };
@@ -23272,7 +23314,7 @@ const APP_BUILD = 132;
         <label id="trDurL" hidden>${T("مدة الأرينا", "Arena length")}<select id="trDur">${opt([[20, "20"], [30, "30"], [45, "45"], [60, "60"], [90, "90"], [120, "120"]].map(([v, l]) => [v, l + " " + T("دقيقة", "min")]), 45)}</select></label>
       </div>
       <label>${T("وصف (اختياري)", "Description (optional)")}<input id="trDesc" maxlength="200" dir="auto"></label>
-      ${session && session.is_admin ? `<div class="trofb"><label class="tgl"><span>🏅 ${T("بطولة رسمية (نقاط للثلاثة الأوائل)", "Official (points for the first three)")}</span><input type="checkbox" id="trOfc"><i></i></label><div class="trgrid" id="trPrz" hidden><label>🥇<input id="trP1" type="number" min="0" max="5000" value="500"></label><label>🥈<input id="trP2" type="number" min="0" max="5000" value="200"></label><label>🥉<input id="trP3" type="number" min="0" max="5000" value="100"></label></div></div>` : ""}
+      ${session && session.is_admin ? `<div class="trofb"><label class="tgl"><span>🏅 ${T("بطولة رسمية (نقاط للثلاثة الأوائل)", "Official (points for the first three)")}</span><input type="checkbox" id="trOfc"><i></i></label><div class="trgrid" id="trPrz" hidden><label>🥇<input id="trP1" type="number" min="0" max="5000" value="${(ZS.d && ZS.d.rules && ZS.d.rules.t1) || 500}"></label><label>🥈<input id="trP2" type="number" min="0" max="5000" value="${(ZS.d && ZS.d.rules && ZS.d.rules.t2) || 200}"></label><label>🥉<input id="trP3" type="number" min="0" max="5000" value="${(ZS.d && ZS.d.rules && ZS.d.rules.t3) || 100}"></label></div></div>` : ""}
       <div class="note" id="trHint"></div><div class="msg" id="trMsg"></div>
       <button class="primary" id="trGo" style="width:100%">🏆 ${T("أنشئ البطولة", "Create tournament")}</button>
       <div class="note" style="margin-top:8px">${T("الاحتياط: إذا امتلأت البطولة ينضم الباقون كاحتياط، وإذا ما لعب لاعب نقلته الأولى بأول مباراة إله، يدخل أول احتياط فاتح صفحة البطولة بمكانه. ", "Reserves: once the tournament is full, others join as reserves; if a player doesn't make the first move of their first game, the first reserve with the tournament open takes their place. ")}${T("تبدأ البطولة تلقائياً في الوقت المحدد إذا انضم لاعبان على الأقل. من لا يلعب نقلته الأولى خلال 90 ثانية يخسر المباراة. مباريات البطولات لا تغيّر تقييمك، ويفحصها بوت كشف الغش.", "The tournament starts automatically at the set time if at least 2 players joined. A player who doesn't make the first move within 90 seconds loses the game. Tournament games don't change your rating and are checked by the anti-cheat bot.")}</div></div>`;
