@@ -13377,9 +13377,9 @@ const APP_BUILD = 132;
     if (!session) { ZXSUB.active = false; ZXSUB.until = null; store.set("zx_sub", null); return ZXSUB; }
     try {
       const r = await sb.rest("rpc/zx_my_sub", { method: "POST", body: {} });
-      ZXSUB.active = !!(r && r.active) && !(+store.get("zx_ad_try", 0) > Date.now()); ZXSUB.until = (r && r.until) || null;
+      ZXSUB.active = !!(r && r.active); ZXSUB.until = (r && r.until) || null;
       store.set("zx_sub", ZXSUB.active ? { until: ZXSUB.until } : null);
-      if (ZXSUB.active && typeof adNativeHide === "function") { try { adNativeHide(); if (window.ZXAds && ZXAds.hideBanner) ZXAds.hideBanner(); } catch (e) {} }
+      if (ZXSUB.active && typeof adNativeHide === "function" && !adTry()) { try { adNativeHide(); if (window.ZXAds && ZXAds.hideBanner) ZXAds.hideBanner(); } catch (e) {} }
       try { renderDrawer(); } catch (e) {}
     } catch (e) {}
     return ZXSUB;
@@ -29627,7 +29627,7 @@ const APP_BUILD = 132;
   // ======================================================================
   // ===== 1.0.120: the owner's ad tour. On an admin's phone only, for two hours: Google's test ads in the very places
   // players get them, as if this account were an ordinary player (no membership, no admin exception). Nothing is sent to the server.
-  const adTry = () => { try { return !!(session && session.is_admin && +store.get("zx_ad_try", 0) > Date.now()); } catch (e) { return false; } };
+  const adTry = () => { try { return !!(session && session.is_admin && +store.get("zx_ad_adm", 1)); } catch (e) { return false; } };   // on until the owner turns it off in the settings
   const AD_TRY_ON = ["analysis_load", "game_break", "deep_load", "photo_setup", "courses_bottom", "report_native"];   // how it will be once this version is out
   const adAdm = () => !!(session && session.is_admin);
   function adTryCfg() {
@@ -29640,9 +29640,8 @@ const APP_BUILD = 132;
     ADS.cfg = c;
   }
   async function adTrySet(on) {
-    store.set("zx_ad_try", on ? Date.now() + 2 * 3600000 : 0);
+    store.set("zx_ad_adm", on ? 1 : 0);
     try { adNativeHide(); } catch (e) {}
-    try { await zxSubRefresh(); } catch (e) {}
     await adsLoad(); if (on && adsNative()) { ATL.n = 0; ATL.err = ""; ADS.natFail = null; setTimeout(() => { adPreload("puzzle_hint"); adBreakPreload(); }, 1500); }
     adTryDraw();
   }
@@ -29663,16 +29662,15 @@ const APP_BUILD = 132;
   }
   setInterval(() => { if (curPage === "settings" && $("adTrySt")) adTryState(); }, 1500);
   function adTryDraw() {
-    const on = adTry(), old = $("adTryBar"); if (old) old.remove();
-    if (on) { const b = document.createElement("button"); b.id = "adTryBar"; b.textContent = "🧪 " + T("تجربة الإعلانات", "Ad test"); b.onclick = () => { showTab("settings"); setTimeout(() => { const c = $("setAdTry"); if (c) c.scrollIntoView({ block: "center" }); }, 300); }; document.body.appendChild(b); }
+    const on = adTry();
     const c = $("setAdTry"); if (!c) return; c.hidden = !(session && session.is_admin && adsNative()); if (c.hidden) return;
     const L = [["analysis", "🔎", T("انتظار التحليل، وآخر التقرير", "While analysing, and the end of the report"), T("حلل مباراة", "Analyse a game")], ["courses", "📚", T("آخر صفحة الكورسات", "The end of the courses page"), T("انزل لتحت", "Scroll down")],
       ["store", "🎬", T("إعلانات المكافآت", "Reward ads"), T("بالمتجر", "In the store")], ["puzzles", "🧩", T("تلميح اللغز، ولغز المكافأة", "Puzzle hint and the reward puzzle"), T("اضغط 📺", "Tap 📺")], ["bot", "🤖", T("تلميح البوت", "Bot hint"), T("العب واضغط 📺", "Play and tap 📺")]];
-    c.innerHTML = `<h3>🧪 ${T("شوف الإعلانات مثل اللاعب", "See the ads as a player")}</h3><div class="note">${T("إلك إنت بس، ولمدة ساعتين. إعلانات كوكل تجريبية وبأماكنها الحقيقية، تكدر تضغط عليها براحتك. اللاعبين ما يتغير عليهم شي.", "Only for you, for two hours. Google test ads in the real places; tap them freely. Nothing changes for players.")}</div>
-      <button class="${on ? "" : "primary"} wide" id="adTryGo">${on ? "⏹ " + T("أوقف التجربة", "Stop the test") : "▶ " + T("ابدأ التجربة", "Start the test")}</button><div class="msg" id="adTryMsg"></div>
+    c.innerHTML = `<h3>🧪 ${T("إعلانات حسابك (المدير)", "Ads on your account (admin)")}</h3><div class="note">${T("تطلعلك الإعلانات بنفس أماكنها عند اللاعب حتى وإنت مشترك. كلها تجريبية من كوكل، فاضغط عليها براحتك. ما يتغير شي عند اللاعبين.", "You get the ads in the same places as a player, member or not. They are all Google test ads, so tap them freely. Nothing changes for players.")}</div>
+      <button class="${on ? "" : "primary"} wide" id="adTryGo">${on ? "⏹ " + T("أخفِ الإعلانات من حسابي", "Hide the ads on my account") : "▶ " + T("اعرض الإعلانات بحسابي", "Show the ads on my account")}</button><div class="msg" id="adTryMsg"></div>
       ${on ? `<div id="adTrySt" class="note" style="line-height:1.9"></div><div class="rvad adbox" id="adTryBox" hidden style="height:250px;margin:14px auto"><span>${T("إعلان", "Ad")}</span></div><button class="wide" id="adTryImg">🖼 ${T("جرّب إعلان صورة هنا", "Try an image ad here")}</button><div class="adtryl">${L.map(x => `<button data-adt="${x[0]}"><span>${x[1]} ${x[2]}</span><small>${x[3]}</small></button>`).join("")}<button id="adTryFull"><span>📱 ${T("إعلان الشاشة الكاملة", "The full-screen ad")}</span><small>${T("شوفه هسه", "Show it now")}</small></button></div>
-        <div class="note" style="margin-top:8px">${T("بالتجربة يطلع إعلان الشاشة الكاملة كل مرة بعد مباراة البوت أو غلق التقرير. اللاعب الحقيقي يشوفه مرة وحدة باليوم، وبعد أول 5 أيام.", "In the test the full-screen ad comes after every bot game or closed report. A real player gets it once a day, after the first 5 days.")}</div>` : ""}`;
-    $("adTryGo").onclick = async () => { $("adTryGo").disabled = true; await adTrySet(!on); toast(on ? T("انتهت التجربة، ورجع حسابك مثل ما جان", "The test is over; your account is as it was") : T("🧪 بدت التجربة. تنقل بالتطبيق مثل أي لاعب", "🧪 The test is on. Use the app like any player")); };
+        <div class="note" style="margin-top:8px">${T("إعلان الشاشة الكاملة يطلعلك مثل اللاعب: مرة وحدة باليوم، بعد مباراة بوت أو غلق التقرير.", "The full-screen ad comes as for a player: once a day, after a bot game or when a report is closed.")}</div>` : ""}`;
+    $("adTryGo").onclick = async () => { $("adTryGo").disabled = true; await adTrySet(!on); toast(on ? T("انخفت الإعلانات من حسابك", "Ads are hidden on your account") : T("رجعت الإعلانات لحسابك", "Ads are back on your account")); };
     c.querySelectorAll("[data-adt]").forEach(b => b.onclick = () => { if (b.dataset.adt === "store") ZS.tab = "gifts"; showTab(b.dataset.adt); });
     if (on) adTryState();
     if ($("adTryImg")) $("adTryImg").onclick = () => {
@@ -29682,11 +29680,10 @@ const APP_BUILD = 132;
     if ($("adTryFull")) $("adTryFull").onclick = async () => {
       const m = t => { const e = $("adTryMsg"); if (e) e.textContent = t; };
       if (!ADS.ready) { m(T("الإعلانات بعدها دا تتجهز. جرّب بعد ثواني.", "The ads are still getting ready. Try in a few seconds.")); return; }
-      m(T("جاري التحميل…", "Loading…")); const ok = await adInterstitial("game_break"); m(ok ? T("✓ ظهر الإعلان", "✓ Shown") : T("✗ ما ظهر الإعلان. تأكد من الإنترنيت وجرّب مرة ثانية.", "✗ No ad. Check the internet and try again."));
+      m(T("جاري التحميل…", "Loading…")); ADS.now = true; const ok = await adInterstitial("game_break").finally(() => { ADS.now = false; }); m(ok ? T("✓ ظهر الإعلان", "✓ Shown") : T("✗ ما ظهر الإعلان. تأكد من الإنترنيت وجرّب مرة ثانية.", "✗ No ad. Check the internet and try again."));
     };
   }
-  setInterval(() => { if ($("adTryBar") && !adTry()) adTrySet(false); }, 30000);
-  setTimeout(() => { if (adTry()) adTrySet(true); else { adTryDraw(); if (+store.get("zx_ad_try", 0)) { store.set("zx_ad_try", 0); } } }, 6000);
+  setTimeout(adTryDraw, 6000);
   const ADS = { cfg: null, ready: false, wait: {}, last: 0, banner: "" };
   const ZX_WHATSAPP = "https://chat.whatsapp.com/LWI29KIpyLA9PYoIWMmN4N";
   const ZX_TELEGRAM = "https://t.me/zigrax_chess";
@@ -29704,7 +29701,6 @@ const APP_BUILD = 132;
     const s = adSlot("game_break");
     if (!s || s.type !== "interstitial" || !adUnitOk(s) || ADBR.busy || document.hidden || (session && session.is_admin && !adTry())) return false;
     if (typeof ZXAds.interReady !== "function") return false;                       // the web, or an older app
-    if (adTry()) return true;
     adFirstDay();                                                                   // writes the first day once
     if (Date.now() - (+store.get("zx_first_seen", 0) || Date.now()) < ADBR.days * 86400000) return false;
     const d = store.get("zx_adb_day", {}) || {};
@@ -29728,7 +29724,7 @@ const APP_BUILD = 132;
     document.body.appendChild(ov);
     let ok = false;
     try { await new Promise(r => setTimeout(r, ADBR.wait)); ok = await adInterstitial("game_break"); } catch (e) {} finally { ov.remove(); ADBR.busy = false; }
-    if (ok && !adTry()) store.set("zx_adb_day", { day: adDay(), n: 1 });
+    if (ok) store.set("zx_adb_day", { day: adDay(), n: 1 });
     zxT("ads", "break", where + (ok ? "" : " none"));
     return ok;
   }
@@ -29758,7 +29754,7 @@ const APP_BUILD = 132;
   // the slot itself when it is set up (on or off), the analysis one only for a slot nobody has made
   const adNat = name => ADS.cfg && ADS.cfg.slots && ADS.cfg.slots[name] ? name : "analysis_load";
   function adSlot(name) {
-    if (window.ZXSUB && ZXSUB.active && name !== "store_reward" && !(adAdm() && ADS.cfg && ADS.cfg.slots && ADS.cfg.slots[name] && ADS.cfg.slots[name].type === "rewarded")) return null;   // members: only the reward ads they choose in the store
+    if (window.ZXSUB && ZXSUB.active && name !== "store_reward" && !adTry() && !(adAdm() && ADS.cfg && ADS.cfg.slots && ADS.cfg.slots[name] && ADS.cfg.slots[name].type === "rewarded")) return null;   // members: only the reward ads they choose in the store
     const c = ADS.cfg; if (!c || !c.on || !ADS.ready || !adsNative()) return null;
     const s = c.slots && c.slots[name]; return s && s.on ? s : null;
   }
@@ -29827,7 +29823,7 @@ const APP_BUILD = 132;
   // full-screen ad between screens; resolves when it closes (or at once if none is shown)
   function adInterstitial(name) {
     const s = adSlot(name); if (!s || s.type !== "interstitial" || ADS.wait[name]) return Promise.resolve(false);
-    if (!adTry() && Date.now() - ADS.last < (ADS.cfg.gap || 180) * 1000) return Promise.resolve(false);
+    if (!ADS.now && Date.now() - ADS.last < (ADS.cfg.gap || 180) * 1000) return Promise.resolve(false);
     ADS.last = Date.now();
     return new Promise(res => { ADS.wait[name] = e => res(e.ev === "closed"); try { ZXAds.interstitial(name, s.unit || "", !!ADS.cfg.test); } catch (e) { delete ADS.wait[name]; res(false); } });
   }
