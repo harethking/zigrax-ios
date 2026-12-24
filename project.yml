@@ -13,7 +13,7 @@ packages:
     from: 3.0.0
 settings:
   base:
-    MARKETING_VERSION: "1.0.117"
+    MARKETING_VERSION: "1.0.120"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
@@ -70,6 +70,22 @@ targets:
           strong_reward: $(ZX_AD_REWARDED)
           deep_reward: $(ZX_AD_REWARDED)
           video_reward: $(ZX_AD_REWARDED)
+          tour_reward: $(ZX_AD_REWARDED)
+          store_reward: $(ZX_AD_REWARDED)
+          bot_hint: $(ZX_AD_REWARDED)
+          puzzle_double: $(ZX_AD_REWARDED)
+          game_break: $(ZX_AD_INTER)
+          watch_banner: $(ZX_AD_BANNER)
+          analysis_load: $(ZX_AD_NATIVE)
+          deep_load: $(ZX_AD_NATIVE)
+          report_native: $(ZX_AD_NATIVE)
+          mygames_list: $(ZX_AD_NATIVE)
+          friends_games: $(ZX_AD_NATIVE)
+          courses_bottom: $(ZX_AD_NATIVE)
+          list_native: $(ZX_AD_NATIVE)
+          photo_setup: $(ZX_AD_NATIVE)
+          puzzle_win: $(ZX_AD_NATIVE)
+          book_native: $(ZX_AD_NATIVE)
         CFBundleURLTypes:
           - CFBundleURLName: com.hareth.zigrax.links
             CFBundleURLSchemes: [zigrax]
@@ -128,6 +144,10 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ZX_ADMOB_APP_ID: "ca-app-pub-5280252229342054~1276354300"
         ZX_AD_REWARDED: "ca-app-pub-5280252229342054/3329023760"
+        # the three units below are made in AdMob for the iPhone app; empty = that kind of ad stays off
+        ZX_AD_INTER: ""
+        ZX_AD_BANNER: ""
+        ZX_AD_NATIVE: ""
         ZX_TEAM_ID: ""
         ZX_GOOGLE_CLIENT_ID: "511197153744-ll3mbuki8rnd4a0jne68vi8ue0adpehr.apps.googleusercontent.com"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

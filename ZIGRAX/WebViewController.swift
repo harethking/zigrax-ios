@@ -132,6 +132,14 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         DispatchQueue.main.async { self.web?.evaluateJavaScript(js, completionHandler: nil) }
     }
 
+    // an image ad lies over the page: the page's points → this view's points
+    private static func rect(_ m: [String: Any]) -> CGRect {
+        func n(_ k: String) -> CGFloat { CGFloat((m[k] as? NSNumber)?.doubleValue ?? 0) }
+        return CGRect(x: n("x"), y: n("y"), width: n("w"), height: n("h"))
+    }
+    func adFrame(_ f: CGRect) -> CGRect { f.offsetBy(dx: web.frame.minX, dy: web.frame.minY) }
+    func addAdView(_ v: UIView) { view.insertSubview(v, aboveSubview: web) }
+
     func setBanner(_ v: UIView?) {
         adBox.subviews.forEach { $0.removeFromSuperview() }
         guard let v = v else { adBoxHeight.constant = 0; return }
@@ -176,6 +184,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         case "hideBanner": ads.hideBanner()
         case "interstitial": ads.showInterstitial(slot: slot, test: test)
         case "rewarded": ads.showRewarded(slot: slot, test: test)
+        case "preloadInter": ads.preloadInterstitial(slot: slot, test: test)
+        case "preloadReward": ads.preloadRewarded(slot: slot, test: test)
+        case "nativeAd": ads.showNative(slot: slot, test: test, frame: Self.rect(m))
+        case "nativeMove": ads.moveNative(Self.rect(m))
+        case "nativeVisible": ads.setNativeVisible(m["on"] as? Bool ?? false)
+        case "hideNative": ads.hideNative()
         case "privacyOptions": ads.privacyOptions()
         case "ntAsk", "ntSetup", "ntTest": Push.shared.handle(m)
         case "appleSignIn": SignIn.shared.host = self; SignIn.shared.startApple(nonce: m["nonce"] as? String ?? "")

@@ -6,7 +6,7 @@
   window.__zxErrs = [];
   window.addEventListener("error", function (e) { if (window.__zxErrs.length < 20) window.__zxErrs.push(String(e.message || e)); });
   var post = function (m) { try { window.webkit.messageHandlers.zx.postMessage(m); } catch (e) { } };
-  var st = { ads: "off", privacy: false };
+  var st = { ads: "off", privacy: false, inter: false };
   window.__zxNative = function (k, v) { st[k] = v; };   // Swift keeps these two values current
   window.ZXiOS = {
     platform: "ios",
@@ -41,6 +41,7 @@
     cs.textContent = "label.tgl:has(#ntGames),label.tgl:has(#ntGames)+.ntd,.ntask{display:none!important}";
     document.head.appendChild(cs);
   });
+  var lastBox = "";
   window.ZXAds = {
     start: function () { post({ fn: "adsStart" }); },
     status: function () { return st.ads; },
@@ -48,6 +49,14 @@
     hideBanner: function () { post({ fn: "hideBanner" }); },
     interstitial: function (slot, unit, test) { post({ fn: "interstitial", slot: String(slot || ""), test: !!test }); },
     rewarded: function (slot, unit, test) { post({ fn: "rewarded", slot: String(slot || ""), test: !!test }); },
+    // 1.0.120: the same ads as on Android
+    preloadInter: function () { post({ fn: "preloadInter", slot: "game_break", test: !!arguments[1] }); },
+    interReady: function () { return st.inter === true; },
+    preloadReward: function () { post({ fn: "preloadReward", slot: "puzzle_hint", test: !!arguments[1] }); },
+    nativeAd: function (slot, unit, test, x, y, w, h) { post({ fn: "nativeAd", slot: String(slot || ""), test: !!test, x: +x || 0, y: +y || 0, w: +w || 0, h: +h || 0 }); },
+    nativeMove: function (x, y, w, h) { var k = [x, y, w, h].map(Math.round).join(); if (k === lastBox) return; lastBox = k; post({ fn: "nativeMove", x: +x || 0, y: +y || 0, w: +w || 0, h: +h || 0 }); },
+    nativeVisible: function (on) { post({ fn: "nativeVisible", on: !!on }); },
+    hideNative: function () { lastBox = ""; post({ fn: "hideNative" }); },
     privacyNeeded: function () { return !!st.privacy; },
     privacyOptions: function () { post({ fn: "privacyOptions" }); }
   };
