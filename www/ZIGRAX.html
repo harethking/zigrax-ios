@@ -1823,6 +1823,14 @@ body.pset-ext #optPieces{opacity:.45;pointer-events:none}
 #zxFx{position:fixed;inset:0;width:100%;height:100%;z-index:96;pointer-events:none}
 #adTryBar{position:fixed;inset-inline-start:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;background:#5b2fb8;color:#fff;border:0;border-radius:99px;font-size:12px;padding:6px 12px;min-height:32px;box-shadow:0 2px 8px #0008}.adtryl{display:grid;gap:8px;margin-top:10px}.adtryl button{display:flex;justify-content:space-between;gap:10px;text-align:start}.adtryl small{color:var(--muted)}
 .invdots{display:flex;justify-content:center;gap:8px;margin:12px 0;font-size:22px}.invdots span{width:44px;height:44px;border-radius:50%;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;opacity:.55}.invdots .on{border:1px solid var(--accent);opacity:1}.invcode{text-align:center;margin:4px 0 12px}.invcode b{display:block;font-size:26px;letter-spacing:4px;color:var(--accent2)}.avatar svg{display:block}
+.ntbtn.lkbtn{border-color:var(--accent)}
+@media (max-width:430px){body.haslook #hdrMsg{display:none!important}}
+#lookTip{position:fixed;z-index:75;background:var(--accent);color:#12141a;font-weight:800;font-size:13.5px;border-radius:12px;padding:9px 13px;box-shadow:0 6px 20px #000a;white-space:nowrap}#lookTip:before{content:"";position:absolute;top:-6px;left:calc(var(--ax) - 6px);width:12px;height:12px;background:var(--accent);transform:rotate(45deg)}
+#lookM{align-items:flex-end;padding:0;z-index:70}.lookcard{max-width:560px!important;border-radius:20px 20px 0 0;padding:14px 16px 0;height:min(88vh,760px);display:flex;flex-direction:column}
+.lookh{display:flex;align-items:center;justify-content:space-between}.lookh h3{margin:0}.lookprev{position:relative;width:min(56vw,27vh,230px);aspect-ratio:1;margin:8px auto 12px;flex:none}.lookprev .board{width:100%;height:100%}.lookprev .arrows{position:absolute;inset:0}
+#lookBody{overflow-y:auto;flex:1;padding:12px 0 22px;min-height:0}.lkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.lkt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:14px;font-size:12.5px}.lkt.on{border:2px solid var(--accent);background:rgba(224,163,58,.14)}.lkb{display:block;width:64px;height:64px;border-radius:10px}.lkp{background:linear-gradient(135deg,var(--light) 50%,var(--dark) 0);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:30px}.lkp img{width:32px;height:32px}.lkp em{font-style:normal;font-size:32px;line-height:1;-webkit-text-stroke:.6px #555}.lkadd{border:1px dashed var(--accent);margin-bottom:12px}.lookcard .sttabs{grid-template-columns:1fr 1fr}
+.pchelp{max-width:440px!important;max-height:90vh;overflow-y:auto}.pchelp h3{margin:0 0 8px}.pchelp ol{margin:0 0 10px;padding-inline-start:20px;line-height:1.75;font-size:14.5px}.pcg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0;direction:ltr}.pcc{border:1px solid var(--line);border-radius:10px;padding:5px 2px;text-align:center;background:#8f8a80}.pcc svg,.pcc img{width:32px;height:32px;display:block;margin:0 auto;object-fit:contain}.pcc b{display:block;font-size:14px;color:#12141a}.pcc small{font-size:10.5px;color:#23252d}.pcc.no{border:2px solid #ef4a4a}.pcc.no svg{opacity:.3}
 .sti .stpv{flex:none;width:44px;display:flex;align-items:center;justify-content:center;font-size:27px}.sti .avatar.sm{width:38px;height:38px}.sti .stbtns{flex:none;display:flex;flex-direction:column;gap:6px}.sti .sttry{min-height:36px;font-size:12.5px;padding:4px 8px}
 /* 1.0.93: smart training / star test — only the names and "analyse from here" above the board */
 body.focus #openApp.opclean .opsel{background:none;border:0;box-shadow:none;padding:0!important;margin:0 0 6px!important}
@@ -2147,6 +2155,7 @@ html[dir=rtl] .mmmsg.u{align-self:flex-start}html[dir=rtl] .mmmsg.a{align-self:f
   <div class="apptitle"><span class="logo">ZIGRAX</span><span class="ptitle" id="pageTitle"></span></div>
   <button class="langbtn" id="langBtn" data-noi18n hidden></button>
   <div class="badge" id="ver" hidden>loading…</div>
+  <button class="ntbtn lkbtn" id="hdrLook" title="الرقعة والقطع" aria-label="الرقعة والقطع" hidden>🎨</button>
   <button class="ntbtn flbtn" id="hdrFlame" title="الشعلة" hidden><span>🔥</span><em id="hdrFlameN"></em></button>
   <button class="ntbtn" id="hdrMsg" title="الرسائل" hidden>💬<em class="nbadge" id="hdrMsgN" hidden></em></button>
   <div class="ntwrap"><button class="ntbtn" id="ntBtn" title="الإشعارات" hidden>🔔<em class="nbadge" id="ntBadge" hidden></em></button>
@@ -2196,6 +2205,7 @@ html[dir=rtl] .mmmsg.u{align-self:flex-start}html[dir=rtl] .mmmsg.a{align-self:f
     <button id="tabTg" class="dtg"><i><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3c.3-1.3-.5-1.8-1.4-1.5L2.9 9.6c-1.2.5-1.2 1.2-.2 1.5l4.5 1.4 1.7 5.3c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8zM8.6 12.3l9.6-6.1c.5-.3.9-.1.5.2l-8 7.3-.3 3.4z"/></svg></i><span>كروب زيكراكس على تيليكرام</span><em class="nbadge">انضم</em></button>
     <div class="dgrp">حسابي</div>
     <button id="tabProfile" data-page="profile"><i>👤</i><span>الملف الشخصي</span></button>
+    <button id="tabLook" data-noi18n><i>🎨</i><span id="tabLookT">الرقعة والقطع</span></button>
     <button id="tabSettings" data-page="settings"><i>⚙️</i><span>الإعدادات</span></button>
     <button id="tabStore" data-page="store" data-noi18n><i>🛒</i><span id="tabStoreT">متجر زيكراكس</span><em class="nbadge" id="tabStoreN" hidden>🎁</em></button>
     <button id="tabIdeas" data-page="ideas" data-noi18n><i>💡</i><span id="tabIdeasT">الاقتراحات</span><em class="nbadge" id="tabIdeasN">جديد</em></button>
@@ -2932,8 +2942,7 @@ html[dir=rtl] .mmmsg.u{align-self:flex-start}html[dir=rtl] .mmmsg.a{align-self:f
       <div class="opts" id="optTheme"></div>
       <div class="lbl">شكل القطع</div>
       <div class="opts" id="optSet"></div>
-      <div class="pcimp"><label class="btn sm" for="pcFile">📦 استيراد قطع من ملف zip</label><input type="file" id="pcFile" accept=".zip,application/zip" hidden><button class="sm" id="pcDel" hidden>🗑 حذف قطعي</button></div>
-      <div class="note pcnote">الملف فيه 12 صورة (SVG أو PNG أو WebP)، أسماؤها مثل wK wQ wR wB wN wP و bK bQ bR bB bN bP، أو white_king و black_pawn. القطع تبقى على هذا الجهاز.</div>
+      <div class="pcimp"><button class="sm" id="pcOpen">📦 استيراد قطع من ملف zip</button><input type="file" id="pcFile" accept=".zip,application/zip,application/x-zip-compressed" hidden><button class="sm" id="pcDel" hidden>🗑 حذف قطعي</button></div>
       <div class="lbl">ألوان القطع</div>
       <div class="opts" id="optPieces"></div>
       <div class="psnote">ألوان القطع تعمل مع شكل زيكراكس فقط.</div>
@@ -17659,9 +17668,9 @@ const APP_BUILD = 132;
     const G = {
       an: { t: ["التحليل والمراجعة", "Analysis & review"], ids: ["tabMind", "tabAnalysis", "tabCoach", "tabDeep", "tabGames", "tabPlan", "tabVideo", "tabDrama", "tabSub"], c: ["#3b82f6", "#1e3a8a"] },
       tr: { t: ["التدريب", "Training"], ids: ["tabOpenings", "tabPuzzles", "tab960", "tabCalc", "tabBoardV", "tabEndgames", "tabBooks", "tabCourses", "tabHistory"], c: ["#f59e0b", "#7c2d12"] },
-      pl: { t: ["العب", "Play"], ids: ["tabBot", "tabTours", "tabTeams", "tabNews", "tabLive", "tabEvents"], c: ["#ef4444", "#7f1d1d"] },
+      pl: { t: ["العب", "Play"], ids: ["tabBot", "tabTours", "tabTeams", "tabNews", "tabLive", "tabEvents", "tabLook"], c: ["#ef4444", "#7f1d1d"] },
       cm: { t: ["المجتمع", "Community"], ids: ["tabMsgs", "tabFriends", "tabLeaders", "tabRank", "tabWhats", "tabTg"], c: ["#22c55e", "#14532d"] },
-      me: { t: ["حسابي", "My account"], ids: ["tabProfile", "tabStore", "tabSettings", "tabIdeas", "tabSupport", "tabAdmin"], c: ["#a855f7", "#3b0764"] }
+      me: { t: ["حسابي", "My account"], ids: ["tabProfile", "tabStore", "tabLook", "tabSettings", "tabIdeas", "tabSupport", "tabAdmin"], c: ["#a855f7", "#3b0764"] }
     };
     const DOTS = { cm: ["msNavBadge", "frBadge"], me: ["admBadge"] };
     const listed = id => Object.keys(G).some(k => G[k].ids.includes(id));
@@ -20489,18 +20498,92 @@ const APP_BUILD = 132;
     if (!file) return;
     if (file.size > 25e6) { toast(T("الملف كبير هواية (الحد 25 ميغا)", "The file is too big (25 MB at most)")); return; }
     try {
-      const ents = await pcUnzip(await file.arrayBuffer()), imgs = {};
-      for (const e of ents) { const k = pcWhich(e.name); if (k && !imgs[k]) { try { imgs[k] = await pcToUrl(e.name, e.data); } catch (er) {} } }
+      const buf = await file.arrayBuffer(), h4 = String.fromCharCode(...new Uint8Array(buf.slice(0, 4)));
+      if (/^Rar!/.test(h4) || /^7z/.test(h4)) throw new Error("rar");
+      const ents = await pcUnzip(buf), imgs = {}, dirs = {};
+      for (const e of ents) { const k = pcWhich(e.name), dn = e.name.split("/").slice(0, -1).join("/"); if (k) { const g = dirs[dn] = dirs[dn] || {}; if (!g[k]) g[k] = e; } }
+      const best = Object.values(dirs).sort((a, b) => Object.keys(b).length - Object.keys(a).length)[0] || {}, all = {};
+      if (Object.keys(best).length < 12) for (const g of Object.values(dirs)) for (const k in g) if (!all[k]) all[k] = g[k];   // white and black in two folders
+      const src = Object.keys(best).length < 12 ? all : best;
+      for (const k in src) { try { imgs[k] = await pcToUrl(src[k].name, src[k].data); } catch (er) {} }
       const need = []; for (const c of "wb") for (const t of "KQRBNP") if (!imgs[c + t]) need.push(c + t);
-      if (need.length) { toast(T("ناقصة صور: ", "Missing pictures: ") + need.join(" ") + " — " + T("سمّي الملفات wK wQ … bP", "name the files wK wQ … bP"), 7000); return; }
+      if (need.length) { pcHelp({ imgs, need, n: ents.length }); return; }
       const name = file.name.replace(/\.zip$/i, "").slice(0, 30) || T("قطعي", "My pieces");
       await pcDbPut({ name, imgs, t: Date.now() });
       pcUse({ name, imgs }, true);
+      { const m = $("pcHelpM"); if (m) m.remove(); } if ($("lookM")) { LKS.tab = "set"; lookDraw(); }
       toast("✅ " + T("انضافت قطعك وصارت هي المستخدمة", "Your pieces are added and in use"));
       zxT("pieces", "import", name);
     } catch (e) {
-      toast(e && e.message === "notzip" ? T("هذا مو ملف zip", "That is not a zip file") : T("ما كدرت أقرأ الملف", "Couldn't read the file"));
+      const m = e && e.message;
+      pcHelp({ err: m === "rar" ? T("هذا ملف RAR أو 7z. لازم يكون ZIP: فك الضغط، وبعدين اضغط الصور من جديد كملف ZIP.", "This is a RAR or 7z file. It must be a ZIP: unpack it, then pack the pictures again as a ZIP.") : m === "notzip" ? T("هذا مو ملف ZIP. اختار ملف ينتهي بـ .zip", "That is not a ZIP file. Choose a file that ends with .zip") : T("ما كدرت أقرأ الملف. جرّب تضغط الصور من جديد.", "Couldn't read the file. Try packing the pictures again.") });
     }
+  }
+  // what the file must hold, shown before the file is chosen, and again (with what is missing) when it does not fit
+  function pcHelp(r) {
+    let m = $("pcHelpM"); if (m) m.remove();
+    m = document.createElement("div"); m.id = "pcHelpM"; m.className = "modal show"; m.style.zIndex = 80;
+    const N = { K: T("ملك", "King"), Q: T("وزير", "Queen"), R: T("قلعة", "Rook"), B: T("فيل", "Bishop"), N: T("حصان", "Knight"), P: T("بيدق", "Pawn") };
+    const cell = k => { const got = r && r.imgs ? !!r.imgs[k] : null; return `<div class="pcc ${got === null ? "" : got ? "ok" : "no"}">${got ? `<img alt="" src="${r.imgs[k]}">` : `<svg viewBox="0 0 100 100"><use href="#zp-${k[0]}${k[1].toLowerCase()}"/></svg>`}<b dir="ltr">${k}</b><small>${got === null ? N[k[1]] : got ? "✅" : "❌"}</small></div>`; };
+    const row = c => [..."KQRBNP"].map(t => cell(c + t)).join("");
+    m.innerHTML = `<div class="authcard pchelp"><h3>📦 ${T("أضف قطعك الخاصة", "Add your own pieces")}</h3>
+      ${r && r.err ? `<div class="msg bad" style="display:block">${r.err}</div>` : ""}
+      ${r && r.need ? `<div class="msg bad" style="display:block">${r.n ? T(`لكيت ${12 - r.need.length} من 12 قطعة. الناقص عليه ❌، سمّي صورته بالاسم المكتوب تحته.`, `Found ${12 - r.need.length} of 12 pieces. Name the missing ones (❌) as written.`) : T("ما لكيت أي صورة داخل الملف.", "There are no pictures in the file.")}</div>` : `<ol>
+        <li>${T("جهّز <b>12 صورة</b> للقطع (PNG أو SVG أو WebP)، والأفضل بدون خلفية.", "Get <b>12 pictures</b> of the pieces (PNG, SVG or WebP), best without a background.")}</li>
+        <li>${T("سمّي كل صورة بالاسم اللي تحتها: <b>w</b> أبيض و <b>b</b> أسود.", "Name every picture as written below: <b>w</b> white, <b>b</b> black.")}</li>
+        <li>${T("من تطبيق الملفات، حدد الصور كلها واضغط <b>ضغط (ZIP)</b>.", "In your files app select them all and tap <b>Compress (ZIP)</b>.")}</li>
+        <li>${T("اضغط الزر تحت واختار ملف الـZIP.", "Tap the button below and choose the ZIP file.")}</li></ol>`}
+      <div class="pcg">${row("w")}${row("b")}</div>
+      <small class="muted">${T("مثال: wK.png هو الملك الأبيض. تقبل أسماء مثل white_king همين. القطع تظهر عندك إنت بس وعلى هذا الجهاز.", "Example: wK.png is the white king. Names like white_king work too. Only you see these pieces, on this device.")}</small>
+      <button class="primary wide" id="pcPick" style="margin-top:12px">📂 ${T("اختر ملف ZIP", "Choose the ZIP file")}</button>
+      ${ZXPC.imgs ? `<button class="wide" id="pcRm" style="margin-top:8px">🗑 ${T("حذف قطعي الحالية", "Remove my pieces")}</button>` : ""}
+      <button class="wide ghost" id="pcX" style="margin-top:8px">${T("إغلاق", "Close")}</button></div>`;
+    document.body.appendChild(m);
+    m.onclick = e => { if (e.target === m) m.remove(); };
+    $("pcX").onclick = () => m.remove(); $("pcPick").onclick = () => $("pcFile").click();
+    if ($("pcRm")) $("pcRm").onclick = async () => { await pcRemove(); m.remove(); if ($("lookM")) lookDraw(); };
+  }
+  // ===== 1.0.120: board and pieces, one tap from every page that has a board
+  const LKS = { tab: "theme", b: null }, LOOK_ON = ["analysis", "coach", "openings", "puzzles", "endgames", "courses", "bot", "friends", "reps", "tournaments", "c960", "calc", "board", "mind", "plan", "live", "events", "books", "deep"];
+  function lookBtn() {
+    const b = $("hdrLook"); if (!b) return; const on = LOOK_ON.includes(curPage); b.hidden = !on; document.body.classList.toggle("haslook", on);
+    if (on && !store.get("zx_look_tip", 0) && !document.querySelector(".modal.show,.sfnews,#authScreen:not([hidden])") && !$("lookTip")) {
+      const t = document.createElement("div"); t.id = "lookTip"; t.textContent = T("غيّر الرقعة والقطع من هنا", "Change the board and pieces here"); document.body.appendChild(t);
+      const r = b.getBoundingClientRect(); if (!r.width) { t.remove(); return; } t.style.top = r.bottom + 10 + "px"; t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, r.left + r.width / 2 - t.offsetWidth / 2)) + "px"; t.style.setProperty("--ax", r.left + r.width / 2 - t.getBoundingClientRect().left + "px");
+      const end = () => { store.set("zx_look_tip", 1); t.remove(); document.removeEventListener("pointerdown", end, true); }; setTimeout(() => document.addEventListener("pointerdown", end, true), 900); setTimeout(() => { if (t.isConnected) end(); }, 9000);
+    }
+  }
+  setTimeout(lookBtn, 9000);
+  function lookOpen(tab) {
+    let m = $("lookM"); if (m) m.remove(); if (tab) LKS.tab = tab; zxT("nav", "look", "");
+    m = document.createElement("div"); m.id = "lookM"; m.className = "modal show";
+    m.innerHTML = `<div class="authcard lookcard"><div class="lookh"><h3>🎨 ${T("الرقعة والقطع", "Board and pieces")}</h3><button class="xbtn" id="lookX" aria-label="${T("إغلاق", "Close")}">✕</button></div>
+      <div class="lookprev"><div class="board" id="lookBoard"></div><svg class="arrows" id="lookArrows" viewBox="0 0 8 8"></svg></div>
+      <div class="sttabs"><button data-lkt="theme">▦ ${T("الرقعة", "Board")}</button><button data-lkt="set">♞ ${T("القطع", "Pieces")}</button></div><div id="lookBody"></div></div>`;
+    document.body.appendChild(m);
+    m.onclick = e => { if (e.target === m) m.remove(); }; $("lookX").onclick = () => m.remove();
+    m.querySelectorAll("[data-lkt]").forEach(b => b.onclick = () => { LKS.tab = b.dataset.lkt; lookDraw(); });
+    LKS.b = new BoardView($("lookBoard"), $("lookArrows")); LKS.b.onSquare = () => {};
+    lookDraw();
+  }
+  function lookDraw() {
+    const box = $("lookBody"); if (!box) return;
+    document.querySelectorAll("#lookM [data-lkt]").forEach(b => b.classList.toggle("on", b.dataset.lkt === LKS.tab));
+    const tile = (k, i, pic, n) => `<button class="lkt ${(look[k] | 0) === i ? "on" : ""}" data-k="${k}" data-i="${i}">${pic}<span>${esc(n)}</span></button>`;
+    const pc = (p, c) => p.custom && ZXPC.imgs ? ZXPC.imgs[c] : `${XT_DIR}pieces/${p.id}/${c}.svg`;
+    let h = "";
+    if (LKS.tab === "theme") {
+      h = `<div class="lkg">${xtThemes().map((t, i) => tile("theme", i, t.img ? `<i class="lkb" style="background:url('${XT_DIR}board_${t.img}.jpg') 0 0/400% 400%"></i>` : `<i class="lkb" style="background:conic-gradient(${t.d} 25%,${t.l} 0 50%,${t.d} 0 75%,${t.l} 0) 0 0/50% 50%"></i>`, t.e ? T(t.n, t.e) : T(t.n, (window.ZX_EN || {})[t.n] || t.n))).join("")}</div>
+        <div class="lbl">${T("شكل الرقعة", "Board shape")}</div><div class="opts">${SHAPES.map((x, i) => `<button class="opt ${(look.shape | 0) === i ? "on" : ""}" data-k="shape" data-i="${i}">${esc(T(x.n, (window.ZX_EN || {})[x.n] || x.n))}</button>`).join("")}</div>`;
+    } else {
+      const zig = (PSETS[look.set | 0] || PSETS[0]).id === "zigrax", P = PIECES[look.pieces] || PIECES[0];
+      h = `<button class="wide lkadd" id="lookAdd">📦 ${ZXPC.imgs ? T("بدّل قطعك الخاصة (ZIP)", "Change your own pieces (ZIP)") : T("أضف قطعك الخاصة (ZIP)", "Add your own pieces (ZIP)")}</button><div class="lkg">${(XT.assets ? PSETS : PSETS.slice(0, 1)).map((p, i) => tile("set", i, p.id === "zigrax" ? `<i class="lkb lkp"><em style="color:${P.w}">♞</em><em style="color:${P.b}">♞</em></i>` : `<i class="lkb lkp"><img alt="" src="${pc(p, "wN")}"><img alt="" src="${pc(p, "bK")}"></i>`, T(p.n, p.e))).join("")}</div>
+        ${zig ? `<div class="lbl">${T("ألوان القطع", "Piece colours")}</div><div class="opts">${PIECES.map((x, i) => `<button class="opt ${(look.pieces | 0) === i ? "on" : ""}" data-k="pieces" data-i="${i}"><i class="swatch" style="background:${x.w}"></i><i class="swatch" style="background:${x.b}"></i>${esc(T(x.n, (window.ZX_EN || {})[x.n] || x.n))}</button>`).join("")}</div>` : ""}`;
+    }
+    const y = box.scrollTop; box.innerHTML = h; box.scrollTop = y;
+    box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { setLook(b.dataset.k, +b.dataset.i); lookDraw(); });
+    if ($("lookAdd")) $("lookAdd").onclick = () => pcHelp();
+    LKS.b.draw("r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4", { last: [sqIndex("f8"), sqIndex("f6")] });
   }
   function pcUse(v, select) {
     ZXPC.imgs = v.imgs; ZXPC.name = v.name;
@@ -20524,6 +20607,7 @@ const APP_BUILD = 132;
   setTimeout(() => {
     const f = $("pcFile"); if (f) f.onchange = () => { const x = f.files && f.files[0]; f.value = ""; pcImport(x); };
     const d = $("pcDel"); if (d) d.onclick = () => pcRemove();
+    const o = $("pcOpen"); if (o) o.onclick = () => pcHelp();
   }, 0);
 
   window.__zxPc = { get imgs() { return ZXPC.imgs; }, get cur() { return xtSetNow; }, get sets() { return PSETS.length; }, remove: pcRemove };
@@ -22378,13 +22462,13 @@ const APP_BUILD = 132;
   const invUrl = c => "https://play.google.com/store/apps/details?id=com.hareth.zigrax&referrer=inv_" + c;
   function invHtml() {
     const v = INV.d; if (!v || !v.code) return "";
-    const full = v.ok >= v.per * v.max, cur = full ? v.per : v.ok % v.per;
+    const cur = v.ok % v.per;
     return `<div class="card" id="stInv"><h3>👥 ${T(`ادعُ ${v.per} أصدقاء واربح ${v.n} عملة`, `Invite ${v.per} friends, earn ${v.n} coins`)}</h3>
-      <small class="muted">${T("ينحسب الصديق إذا سوّى حساب جديد من تلفونه، وحل 5 ألغاز أو لعب مباراة كاملة.", "A friend counts once he makes a new account on his own phone and solves 5 puzzles or plays a full game.")}</small>
+      <small class="muted">${T(`بدون حد: كل ${v.per} أصدقاء ${v.n} عملة جديدة. ينحسب الصديق إذا سوّى حساب جديد من تلفونه، وحل 5 ألغاز أو لعب مباراة كاملة.`, `No limit: ${v.n} more coins for every ${v.per} friends. A friend counts once he makes a new account on his own phone and solves 5 puzzles or plays a full game.`)}</small>
       <div class="invdots">${Array.from({ length: v.per }, (_, i) => `<span class="${i < cur ? "on" : ""}">${i < cur ? "✅" : "👤"}</span>`).join("")}</div>
       <div class="invcode"><small>${T("رمزك", "Your code")}</small><b dir="ltr">${esc(v.code)}</b></div>
       <div class="row"><button class="primary" id="invShare">📤 ${T("شارك الرابط", "Share the link")}</button><button id="invCopy">📋 ${T("انسخ", "Copy")}</button></div>
-      <small class="muted">${full ? T("وصلت الحد الأعلى للدعوات 👏", "You reached the most invitations 👏") : T(`${v.ok} صديق انحسب`, `${v.ok} counted`) + (v.wait ? " · " + T(`${v.wait} بعده ما لعب`, `${v.wait} not yet`) : "")}</small>
+      <small class="muted">${T(`${v.ok} صديق انحسب`, `${v.ok} counted`) + (v.wait ? " · " + T(`${v.wait} بعده ما لعب`, `${v.wait} not yet`) : "")}</small>
       ${v.can ? `<div class="lbl" style="margin-top:12px">${T("أحد دعاك؟ اكتب رمزه", "Invited by someone? Enter the code")}</div><div class="row"><input id="invIn" dir="ltr" maxlength="8" autocomplete="off" placeholder="ABC123" style="text-transform:uppercase"><button id="invGo">${T("تأكيد", "OK")}</button></div>` : ""}<div class="msg" id="invMsg"></div></div>`;
   }
   async function invLoad(force) {
@@ -32680,6 +32764,7 @@ const APP_BUILD = 132;
     }
     document.querySelectorAll("#dnav button[data-page]").forEach(b => b.classList.toggle("on", b.dataset.page === which));
     $("pageTitle").textContent = T(PAGE_TITLE[which][0], PAGE_TITLE[which][1]);
+    lookBtn();
     if (which === "openings") { if (!OP.oz) initOpenings(); OP.ob.fit(); }
     else if (which === "puzzles") { if (!PZ.z) initPuzzles(); PZ.b.fit(); lbStrip(); }
     else if (which === "endgames") { if (!EG.z) initEndgames(); EG.b.fit(); setTimeout(egPathOpen, 150); }
@@ -32734,6 +32819,8 @@ const APP_BUILD = 132;
     tmNavLabel();
     if ($("tabBoardV")) { $("tabBoardVT").textContent = T("حفظ الرقعة", "Board memory"); $("tabBoardVN").textContent = T("جديد", "New"); }
     if ($("tabVideo")) { $("tabVideoT").textContent = T("إنشاء فيديو", "Create video"); $("tabVideoN").textContent = T("جديد", "New"); $("tabVideo").onclick = () => { drawerOpen(false); vidCreateOpen(); }; }
+    if ($("tabLook")) { $("tabLookT").textContent = T("الرقعة والقطع", "Board and pieces"); $("tabLook").onclick = () => { drawerOpen(false); lookOpen(); }; }
+    if ($("hdrLook")) { $("hdrLook").title = T("الرقعة والقطع", "Board and pieces"); $("hdrLook").onclick = () => lookOpen(); lookBtn(); }
     if ($("tabDrama")) { $("tabDramaT").textContent = T("الدراما الشطرنجية", "Chess Drama"); $("tabDramaN").textContent = T("قريباً", "Soon"); $("tabDrama").onclick = () => { drawerOpen(false); drPickOpen(); }; }
     if ($("tabTg")) $("tabTg").onclick = () => { zxT("nav", "telegram", ""); drawerOpen(false); try { window.open(ZX_TELEGRAM, "_blank"); } catch (e) { location.href = ZX_TELEGRAM; } };
     if ($("tabWhats")) $("tabWhats").onclick = () => { zxT("nav", "whatsapp", ""); drawerOpen(false); try { window.open(ZX_WHATSAPP, "_blank"); } catch (e) { location.href = ZX_WHATSAPP; } };
