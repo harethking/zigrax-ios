@@ -2168,7 +2168,7 @@ html[dir=rtl] .mmmsg.u{align-self:flex-start}html[dir=rtl] .mmmsg.a{align-self:f
     <button id="tabGames" data-page="games"><i>🗂️</i><span>مبارياتي</span></button>
     <button id="tabPlan" data-page="plan"><i>📅</i><span>خطتي</span><em class="nbadge">جديد</em></button>
     <button id="tabVideo" data-noi18n><i>🎬</i><span id="tabVideoT">إنشاء فيديو</span><em class="nbadge" id="tabVideoN">جديد</em></button>
-    <button id="tabDrama" data-noi18n><i>🎭</i><span id="tabDramaT">الدراما الشطرنجية</span><em class="nbadge" id="tabDramaN">جديد</em></button>
+    <button id="tabDrama" data-noi18n><i>🎭</i><span id="tabDramaT">الدراما الشطرنجية</span><em class="nbadge" id="tabDramaN">قريباً</em></button>
     <button id="tabSub" data-noi18n hidden><i>⭐</i><span id="tabSubT">الاشتراك</span></button>
     <div class="dgrp">التدريب</div>
     <button id="tabOpenings" data-page="openings"><i>📖</i><span>الافتتاحيات</span></button>
@@ -25760,7 +25760,7 @@ const APP_BUILD = 132;
   // set to false to turn the log back on (with the server's rollback file).
   const ZT_OFF = true;
   function zxT(sec, act, det) {
-    if (ZT_OFF && !(sec === "ads" && act === "shown")) return;
+    if (ZT_OFF && !(sec === "ads" && act === "shown" && !adTry())) return;
     det = det == null ? "" : String(det).replace(/\s+/g, " ").trim().slice(0, 120);
     const k = sec + "|" + act + "|" + det, now = Date.now();
     if (ZT.last[k] && now - ZT.last[k] < 1200) return;   // double taps
@@ -29417,9 +29417,25 @@ const APP_BUILD = 132;
     store.set("zx_ad_try", on ? Date.now() + 2 * 3600000 : 0);
     try { adNativeHide(); } catch (e) {}
     try { await zxSubRefresh(); } catch (e) {}
-    await adsLoad(); if (on && adsNative()) { ADS.natFail = null; setTimeout(() => { adPreload("puzzle_hint"); adBreakPreload(); }, 1500); }
+    await adsLoad(); if (on && adsNative()) { ATL.n = 0; ATL.err = ""; ADS.natFail = null; setTimeout(() => { adPreload("puzzle_hint"); adBreakPreload(); }, 1500); }
     adTryDraw();
   }
+  const ATL = { ev: "", err: "", n: 0 };
+  function adTryNote(e) {
+    const why = [e.why, e.code !== undefined ? "code " + e.code : "", e.msg].filter(Boolean).join(" · ").slice(0, 110);
+    if (e.ev === "shown") { ATL.n++; ATL.err = ""; } else if (e.ev === "failed" || e.ev === "noconsent") ATL.err = why || e.ev;
+    ATL.ev = e.ev;
+    adTryState();
+  }
+  function adTryState() {
+    const el = $("adTrySt"); if (!el) return;
+    let j = ""; try { j = typeof ZXAds.status === "function" ? String(ZXAds.status()) : ""; } catch (e) {}
+    const c = ADS.cfg, row = (ok, t) => `<div>${ok === null ? "⏳" : ok ? "✅" : "❌"} ${t}</div>`;
+    const bad = /code 0|code 2|network|internet|timeout|resolve/i.test(ATL.err);
+    el.innerHTML = row(!!c, T("الإعدادات وصلت من السيرفر", "Settings came from the server")) + row(!ADS.ready && j === "starting" ? null : ADS.ready, T("خدمة إعلانات كوكل", "Google's ad service") + (ADS.ready ? "" : j === "starting" ? " · " + T("دا تشتغل", "starting") : "")) + row(ATL.n ? true : ATL.err ? false : null, T("إعلانات ظهرت: ", "Ads shown: ") + ATL.n)
+      + (ATL.err ? `<div dir="ltr" class="muted" style="font-size:12px">${esc(ATL.err)}</div>` : "") + (bad || (!ADS.ready && ATL.err) ? `<div>${T("إذا مشغل مانع إعلانات أو DNS خاص أو VPN بالتلفون، طفيه وجرّب.", "If an ad blocker, a private DNS or a VPN is on, turn it off and try again.")}</div>` : "");
+  }
+  setInterval(() => { if (curPage === "settings" && $("adTrySt")) adTryState(); }, 1500);
   function adTryDraw() {
     const on = adTry(), old = $("adTryBar"); if (old) old.remove();
     if (on) { const b = document.createElement("button"); b.id = "adTryBar"; b.textContent = "🧪 " + T("تجربة الإعلانات", "Ad test"); b.onclick = () => { showTab("settings"); setTimeout(() => { const c = $("setAdTry"); if (c) c.scrollIntoView({ block: "center" }); }, 300); }; document.body.appendChild(b); }
@@ -29428,10 +29444,15 @@ const APP_BUILD = 132;
       ["store", "🎬", T("إعلانات المكافآت", "Reward ads"), T("بالمتجر", "In the store")], ["puzzles", "🧩", T("تلميح اللغز، ولغز المكافأة", "Puzzle hint and the reward puzzle"), T("اضغط 📺", "Tap 📺")], ["bot", "🤖", T("تلميح البوت", "Bot hint"), T("العب واضغط 📺", "Play and tap 📺")]];
     c.innerHTML = `<h3>🧪 ${T("شوف الإعلانات مثل اللاعب", "See the ads as a player")}</h3><div class="note">${T("إلك إنت بس، ولمدة ساعتين. إعلانات كوكل تجريبية وبأماكنها الحقيقية، تكدر تضغط عليها براحتك. اللاعبين ما يتغير عليهم شي.", "Only for you, for two hours. Google test ads in the real places; tap them freely. Nothing changes for players.")}</div>
       <button class="${on ? "" : "primary"} wide" id="adTryGo">${on ? "⏹ " + T("أوقف التجربة", "Stop the test") : "▶ " + T("ابدأ التجربة", "Start the test")}</button><div class="msg" id="adTryMsg"></div>
-      ${on ? `<div class="adtryl">${L.map(x => `<button data-adt="${x[0]}"><span>${x[1]} ${x[2]}</span><small>${x[3]}</small></button>`).join("")}<button id="adTryFull"><span>📱 ${T("إعلان الشاشة الكاملة", "The full-screen ad")}</span><small>${T("شوفه هسه", "Show it now")}</small></button></div>
+      ${on ? `<div id="adTrySt" class="note" style="line-height:1.9"></div><div class="rvad adbox" id="adTryBox" hidden style="height:250px;margin:14px auto"><span>${T("إعلان", "Ad")}</span></div><button class="wide" id="adTryImg">🖼 ${T("جرّب إعلان صورة هنا", "Try an image ad here")}</button><div class="adtryl">${L.map(x => `<button data-adt="${x[0]}"><span>${x[1]} ${x[2]}</span><small>${x[3]}</small></button>`).join("")}<button id="adTryFull"><span>📱 ${T("إعلان الشاشة الكاملة", "The full-screen ad")}</span><small>${T("شوفه هسه", "Show it now")}</small></button></div>
         <div class="note" style="margin-top:8px">${T("بالتجربة يطلع إعلان الشاشة الكاملة كل مرة بعد مباراة البوت أو غلق التقرير. اللاعب الحقيقي يشوفه مرة وحدة باليوم، وبعد أول 5 أيام.", "In the test the full-screen ad comes after every bot game or closed report. A real player gets it once a day, after the first 5 days.")}</div>` : ""}`;
     $("adTryGo").onclick = async () => { $("adTryGo").disabled = true; await adTrySet(!on); toast(on ? T("انتهت التجربة، ورجع حسابك مثل ما جان", "The test is over; your account is as it was") : T("🧪 بدت التجربة. تنقل بالتطبيق مثل أي لاعب", "🧪 The test is on. Use the app like any player")); };
     c.querySelectorAll("[data-adt]").forEach(b => b.onclick = () => { if (b.dataset.adt === "store") ZS.tab = "gifts"; showTab(b.dataset.adt); });
+    if (on) adTryState();
+    if ($("adTryImg")) $("adTryImg").onclick = () => {
+      if (!ADS.ready) { try { ZXAds.start(); } catch (e) {} $("adTryMsg").textContent = T("الإعلانات بعدها دا تتجهز. جرّب بعد ثواني.", "The ads are still getting ready. Try in a few seconds."); return; }
+      ADS.natFail = null; $("adTryMsg").textContent = ""; const b = $("adTryBox"); adNativeHide(); adNative("analysis_load", b); b.scrollIntoView({ block: "center" });
+    };
     if ($("adTryFull")) $("adTryFull").onclick = async () => {
       const m = t => { const e = $("adTryMsg"); if (e) e.textContent = t; };
       if (!ADS.ready) { m(T("الإعلانات بعدها دا تتجهز. جرّب بعد ثواني.", "The ads are still getting ready. Try in a few seconds.")); return; }
@@ -29498,6 +29519,7 @@ const APP_BUILD = 132;
   }
   window.zxAdEvent = function (e) {
     if (!e || typeof e !== "object") return;
+    if (adTry()) adTryNote(e);
     if (e.ev === "ready") { ADS.ready = true; setTimeout(() => adPreload("puzzle_hint"), 2500); setTimeout(() => adPreload("puzzle_hint"), 12000); setTimeout(adBreakPreload, 20000); return; }
     if (e.ev === "noconsent") { ADS.ready = false; return; }
     if (e.slot === "admin_test") { const m = $("adsTestMsg"); if (m) m.textContent = e.ev === "shown" || e.ev === "closed" ? T("✓ ظهر الإعلان التجريبي", "✓ Test ad shown") + (e.earned ? " · " + T("المكافأة وصلت", "reward earned") : "") : T("✗ ما ظهر الإعلان", "✗ No ad") + (e.code !== undefined ? " (" + e.code + ")" : "") + (e.msg ? " — " + e.msg : ""); return; }
@@ -32638,7 +32660,7 @@ const APP_BUILD = 132;
     tmNavLabel();
     if ($("tabBoardV")) { $("tabBoardVT").textContent = T("حفظ الرقعة", "Board memory"); $("tabBoardVN").textContent = T("جديد", "New"); }
     if ($("tabVideo")) { $("tabVideoT").textContent = T("إنشاء فيديو", "Create video"); $("tabVideoN").textContent = T("جديد", "New"); $("tabVideo").onclick = () => { drawerOpen(false); vidCreateOpen(); }; }
-    if ($("tabDrama")) { $("tabDramaT").textContent = T("الدراما الشطرنجية", "Chess Drama"); $("tabDramaN").textContent = T("جديد", "New"); $("tabDrama").onclick = () => { drawerOpen(false); drPickOpen(); }; }
+    if ($("tabDrama")) { $("tabDramaT").textContent = T("الدراما الشطرنجية", "Chess Drama"); $("tabDramaN").textContent = T("قريباً", "Soon"); $("tabDrama").onclick = () => { drawerOpen(false); drPickOpen(); }; }
     if ($("tabTg")) $("tabTg").onclick = () => { zxT("nav", "telegram", ""); drawerOpen(false); try { window.open(ZX_TELEGRAM, "_blank"); } catch (e) { location.href = ZX_TELEGRAM; } };
     if ($("tabWhats")) $("tabWhats").onclick = () => { zxT("nav", "whatsapp", ""); drawerOpen(false); try { window.open(ZX_WHATSAPP, "_blank"); } catch (e) { location.href = ZX_WHATSAPP; } };
     { const nb = $("hsNew"); if (nb && !store.get("zx_hs_seen")) nb.hidden = false; }
@@ -36596,7 +36618,11 @@ const APP_BUILD = 132;
     if (L.wide) cineText(ctx, "ZIGRAX", S.W - q * 0.9, S.H - q * 0.4, q * 0.24, S.tpl.sub, { alpha: 0.6, dir: "ltr" });
   }
   // ---------- 4. the screen
+  // 1.0.120: the drama is being worked on; it stays in the menu as "soon" and leaves the report. false = open again
+  const DR_SOON = true;
+  const drSoon = () => { zxT("drama", "soon", ""); toast("🎭 " + T("الدراما الشطرنجية قريباً", "Chess Drama is coming soon")); };
   function drCardHtml() {
+    if (DR_SOON) return "";
     return `<div class="rvcard drcard"><div class="cinet">🎭 ${T("الدراما الشطرنجية", "Chess Drama")}</div>
       <div class="cines">${T("مباراتك قصة مكتوبة على الرقعة: شنو صار، ليش صار، والنقلات اللي ما انلعبت وجان لازم تنلعب.", "Your game as a written story on the board: what happened, why, and the moves that should have been played.")}</div>
       <div class="cineb"><button class="primary" id="drGo">🎭 ${T("شغّل الدراما", "PLAY THE DRAMA")}</button></div></div>`;
@@ -36683,6 +36709,7 @@ const APP_BUILD = 132;
     m.querySelectorAll("[data-drk]").forEach(b => b.onclick = () => { m.remove(); drToMove(+b.dataset.drk); });
   }
   async function drOpen() {
+    if (DR_SOON) { DR.want = 0; drSoon(); return; }
     if (DR.busy) return;
     if (!cineFacts()) {
       // 1.0.87: the analysis is still running: the drama opens by itself when it is finished (it never starts on half the facts)
@@ -36819,6 +36846,7 @@ const APP_BUILD = 132;
     return true;
   }
   async function drPickOpen() {
+    if (DR_SOON) { drSoon(); return; }
     zxT("nav", "drama", "");
     let games = [];
     try { games = (await mgLoad()) || []; } catch (e) {}
