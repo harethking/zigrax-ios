@@ -905,6 +905,14 @@ body.focus .boardwrap{max-width:min(1040px,100%)}
 .adsrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
 .adsrow .adsu{grid-column:1/-1}.adsrow .adson{display:flex;align-items:center;gap:6px}.adsrow .adsdel{justify-self:end}
 .pzgrid button.lk{opacity:.45;font-size:11px}
+.pzgrid button.gift{position:relative;background:linear-gradient(145deg,#f7d27c,#c9912f);border-color:#ffe3a0;color:#221703;font-weight:800;box-shadow:0 0 8px rgba(242,196,109,.45)}
+.pzgrid button.gift i{position:absolute;top:-7px;inset-inline-end:-5px;font-style:normal;font-size:12px;line-height:1}
+.pzgrid{row-gap:7px}
+.pzgold{display:inline-block;padding:1px 9px;border-radius:99px;background:linear-gradient(145deg,#f7d27c,#c9912f);color:#221703;font-weight:800;font-size:12px}
+.pzgift{text-align:center;max-width:340px;border:1px solid #c9912f}.pzgift .pzgi{font-size:58px;line-height:1.1}.pzgift h3{margin:6px 0;color:var(--accent)}.pzgift p{font-size:16px;margin:6px 0 14px}.pzgift p b{color:var(--accent);font-size:20px}.pzgift button{min-height:46px;margin-top:8px}.pzgift small{display:block;margin-top:10px}
+.sttabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}.sttabs button{min-height:44px;padding:6px 4px;font-size:13px}.sttabs button.on{background:var(--accent);color:#1b1405;font-weight:800;border-color:var(--accent)}
+.stads{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 4px}.stads button{min-height:74px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px}.stads button b{font-size:15px}.stads button span{font-size:20px;line-height:1}.stads .done{opacity:.55;border-color:#3b7a4c;color:#a7e0b4}
+.sthow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.sthow:last-child{border:0}.sthow i{font-style:normal;font-size:22px;width:30px;text-align:center}.sthow div{flex:1;min-width:0}.sthow b{display:block;font-size:14.5px}.sthow small{color:var(--muted);line-height:1.6}.sthow em{font-style:normal;font-weight:800;color:var(--accent);white-space:nowrap;text-align:end}.sthow em small{display:block;font-weight:400;font-size:11px}
 .lbhead{background:linear-gradient(135deg,rgba(224,163,58,.16),rgba(92,139,176,.10)),var(--panel)}
 .lbtitle{display:flex;align-items:center;justify-content:space-between}.lbtitle h3{margin:0}
 .lbtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
@@ -14725,7 +14733,7 @@ const APP_BUILD = 132;
     const S = stgGet(T0.key), st = stgOf(T0.key);
     const newStar = (S.p | 0) < T0.i + 1;
     S.p = Math.max(S.p | 0, T0.i + 1); saveProg(); stgAdvance(T0.key);
-    if (newStar) addXp(20 + 10 * (T0.i + 1)); beep("win"); confetti();
+    if (newStar) { addXp(20 + 10 * (T0.i + 1)); zsStar(T0.key, T0.i); } beep("win"); confetti();
     const all = (S.p | 0) >= st.length;
     setStatus(all ? "🏆 " + T("ختمت آخر نجمة — الافتتاح كله صار بيدك!", "You passed the last star — the whole opening is yours!")
       : "🏆 " + T(`ختمت النجمة ${T0.i + 1}! انفتحت النجمة ${T0.i + 2}`, `Star ${T0.i + 1} passed! Star ${T0.i + 2} is open`), "good");
@@ -15382,12 +15390,14 @@ const APP_BUILD = 132;
     let cells = "";
     for (let i = a; i < a + n; i++) {
       const s = pzStars(i), cur = PZ.cur && PZ.cur.i === i;
-      cells += pzOpen(i) ? `<button class="${s ? "s" + s : ""} ${cur ? "cur" : ""}" data-i="${i}" title="${"⭐".repeat(s)}">${i - a + 1}</button>`
+      const gift = (i + 1) % 5 === 0 && pzGiftOpen(i + 1);
+      cells += pzOpen(i) ? `<button class="${s ? "s" + s : ""} ${cur ? "cur" : ""} ${gift ? "gift" : ""}" data-i="${i}" title="${gift ? "🎁" : "⭐".repeat(s)}">${gift ? "<i>🎁</i>" : ""}${i - a + 1}</button>`
         : `<button class="lk" data-i="${i}" title="🔒">🔒</button>`;
     }
     $("pzPanel").innerHTML = `<h3>المرحلة ${st + 1} <span class="tier">${pzTier(st)}</span></h3>
       <div class="note">محلول ${pzStageSolved(st)} من ${n} — ${pzUnlocked(st) ? "اضغط أي رقم لفتح اللغز." : "🔒 المرحلة مقفلة: اللغز الأول مفتوح للتجربة."}${st >= PZ_BASE_ST() ? " · تقييم المرحلة ≈ " + pzStageRating(st) : ""}</div>
-      <div class="pzgrid">${cells}</div>`;
+      <div class="pzgrid">${cells}</div>
+      <div class="note" data-noi18n>🎁 ${T("كل خامس لغز ذهبي: كمّل الخمسة وخذ عملات زيكراكس", "Every fifth puzzle is golden: finish all five and get ZIGRAX coins")}${ZS.d && ZS.d.pz && session ? ` · ${T("باقي اليوم", "left today")} ${ZS.d.pz.left}` : ""}</div>`;
     document.querySelectorAll("#pzPanel .pzgrid button").forEach(b => b.onclick = () => {
       const i = +b.dataset.i;
       if (!pzOpen(i)) { pzStatus(`🔒 حلّ ${Math.ceil(pzStageSize(st - 1) * PZ_UNLOCK)} لغزاً من المرحلة ${st} حتى تفتح باقي هذه المرحلة`, "bad"); return; }
@@ -15416,7 +15426,7 @@ const APP_BUILD = 132;
     pzDraw({});
     pzRenderSide();
     const pos = i - PZ.stage * PZ_STAGE + 1;
-    $("pzInfo").innerHTML = pzModeInfo(i) || `<b>المرحلة ${PZ.stage + 1}</b> · لغز ${pos}/${pzStageSize(PZ.stage)} <span class="tier">${pzTier(PZ.stage)}</span> ${pzStars(i) ? " · محلول " + "⭐".repeat(pzStars(i)) : ""}`;
+    $("pzInfo").innerHTML = pzModeInfo(i) || `<b>المرحلة ${PZ.stage + 1}</b> · لغز ${pos}/${pzStageSize(PZ.stage)} <span class="tier">${pzTier(PZ.stage)}</span> ${pzStars(i) ? " · محلول " + "⭐".repeat(pzStars(i)) : ""}${!PZ.mode && (i + 1) % 5 === 0 && pzGiftOpen(i + 1) ? ` <span class="pzgold">🎁 ${T("لغز المكافأة", "Reward puzzle")}</span>` : ""}`;
     pzStatus("👀 راقب نقلة الخصم…");
     pzControls([[adSlotWanted("puzzle_hint") ? "📺 تلميح" : "💡 تلميح", pzHintAd], [adSlotWanted("puzzle_hint") ? "📺 الحل" : "👁 الحل", pzShowAd], ["التالي ←", pzNext]]);
     pzLater(() => {
@@ -15542,14 +15552,9 @@ const APP_BUILD = 132;
     if (stars === 3 || unlockedNow) confetti();
     pzStatus(`🏆 ${c.mate ? "كش مات!" : "أحسنت!"} ${"⭐".repeat(stars)}${unlockedNow ? ` — 🔓 فتحت المرحلة ${st + 2}!` : ""}`, "good");
     if (daily) { pzStatus(`🏆 ${T("حللت لغز اليوم!", "Daily puzzle solved!")} ${"⭐".repeat(stars)} — 🔥 ${pzDailyStreak()} ${T("يوم متتالي", "day streak")}`, "good"); confetti(); }
-    PZ.solvedN = (PZ.solvedN | 0) + 1;
-    const pzGo = async () => { if (PZ.solvedN % 10 === 0 && PZ.brAt !== PZ.solvedN) { PZ.brAt = PZ.solvedN; await adBreak("puzzles"); } pzNext(); };
-    const pzBtns = [["التالي ←", pzGo, true], ["⟳ أعد اللغز", () => pzStart(c.i, PZ.mode)]];
-    // 1.0.120: the points of this puzzle once more for a rewarded ad (the user's choice, twice a day)
-    const gain = stars > old && !seen ? (old ? 0 : 10) + (stars - old) * 5 : 0;
-    if (gain > 0 && pzDoubleLeft() > 0 && adSlotWanted(pzDoubleSlot())) pzBtns.push([`🎬 ${T("ضاعف نقاطك", "Double your points")} +${gain}`, () => pzDouble(c, gain, pzBtns)]);
-    pzControls(pzBtns);
+    pzControls([["التالي ←", pzNext, true], ["⟳ أعد اللغز", () => pzStart(c.i, PZ.mode)]]);
     pzRenderSide();
+    if (stars > 0 && !old && !PZ.mode) pzGiftCheck(c.i);
     const pzWinN = (store.get("zx_pz_winn", 0) || 0) + 1; store.set("zx_pz_winn", pzWinN);
     if (false && $("pzWinModal") && pzWinN % 3 === 0) {   // 1.0.29: no popup after puzzles
       $("pzWinTitle").textContent = T("أحسنت! لقد حللت اللغز بنجاح", "Well done! You solved the puzzle");
@@ -15561,19 +15566,53 @@ const APP_BUILD = 132;
       if (typeof adNative === "function") adNative((typeof adSlot === "function" && adSlot("puzzle_win")) ? "puzzle_win" : "analysis_load", $("pzWinAd"));
     }
   }
-  const pzDoubleSlot = () => adSlotWanted("puzzle_double") ? "puzzle_double" : "puzzle_hint";
-  const pzDoubleLeft = () => { const d = store.get("zx_pz_dbl", null); return 2 - (d && d.day === pzDayKey() ? d.n | 0 : 0); };
-  async function pzDouble(c, gain, btns) {
-    if (PZ.adBusy || c.doubled || pzDoubleLeft() <= 0) return;
-    PZ.adBusy = true; let ok = null;
-    try { ok = await adRewarded(pzDoubleSlot()); } finally { PZ.adBusy = false; }
-    zxT("puzzles", "double_ad", ok === true ? "earned" : ok === null ? "noad" : "skipped");
-    if (ok !== true) { toast(ok === null ? T("ماكو إعلان هسه — جرّب بعد شوي", "No ad right now — try again soon") : T("لازم تكمل الإعلان حتى تتضاعف النقاط", "Watch the ad to the end to double the points")); return; }
-    c.doubled = true;
-    const d = store.get("zx_pz_dbl", null), k = pzDayKey(); store.set("zx_pz_dbl", { day: k, n: (d && d.day === k ? d.n | 0 : 0) + 1 });
-    addXp(gain, $("pzBoard"));
-    toast(T(`🎉 تضاعفت نقاطك: +${gain}`, `🎉 Points doubled: +${gain}`));
-    if (PZ.cur === c) pzControls(btns.slice(0, 2));
+  // ===== 1.0.120: the reward puzzle. Puzzles 5, 10, 15 ... are golden: when all five of a group are solved, ZIGRAX coins
+  // are paid once (server: store_puzzle), and the player may double them with an ad. A few a day.
+  const pzGiftN = i => (Math.floor(i / 5) + 1) * 5;                       // the number of the golden puzzle of this group
+  const pzGiftOpen = n => { for (let k = n - 5; k < n; k++) if (!pzStars(k)) return true; return false; };
+  const pzGiftDone = n => !!(session && ZS.d && ZS.uid === session.uid && ZS.d.pz && ZS.d.pz.done.includes(n));
+  function pzGiftCheck(i) {
+    const n = pzGiftN(i);
+    if (n > PZ.list.length || pzGiftOpen(n) || pzGiftDone(n)) return;
+    zxT("puzzles", "gift", "#" + n);
+    if (!session) {
+      const due = store.get("zx_pz_due", []) || []; if (!due.includes(n) && due.length < 3) { due.push(n); store.set("zx_pz_due", due); }
+      pzGiftBox(n, null); return;
+    }
+    frRpc("store_puzzle", { p_n: n }).then(d => { if (!d || !d.pz) return; zsKeep(d); pzRenderStage(); pzGiftBox(n, d); }, e => {
+      const m = e && e.message;
+      if (m === "daylimit") toast(T("🎁 خلصت هدايا الألغاز لليوم. ارجع باچر!", "🎁 That's all the puzzle gifts for today. Come back tomorrow!"));
+      else if (m !== "already" && !srvMissing(e)) { const due = store.get("zx_pz_due", []) || []; if (!due.includes(n) && due.length < 3) { due.push(n); store.set("zx_pz_due", due); } }
+    });
+  }
+  // a gift that could not be delivered (no sign-in, no network) is asked for again, one each time the store loads
+  function pzGiftDue() {
+    const due = store.get("zx_pz_due", []) || []; if (!session || !due.length || (ZS.d && ZS.d.pz && ZS.d.pz.left < 1)) return;
+    const n = due[0], drop = () => store.set("zx_pz_due", (store.get("zx_pz_due", []) || []).filter(x => x !== n));
+    frRpc("store_puzzle", { p_n: n }).then(d => { if (!d || !d.pz) return; drop(); zsKeep(d); toast(`🎁 +${d.pz.n} 🪙`); if (curPage === "store") zsDraw(); }, e => { if (e && (e.message === "already" || e.message === "badinput")) drop(); });
+  }
+  function pzGiftBox(n, d) {
+    const old = $("pzGift"); if (old) old.remove();
+    const c = d ? d.pz.n : 3, slot = adSlotWanted("puzzle_double") ? "puzzle_double" : "puzzle_hint", ad = d && adSlotWanted(slot);
+    const el = document.createElement("div"); el.id = "pzGift"; el.className = "modal show"; el.setAttribute("data-noi18n", "");
+    el.innerHTML = `<div class="authcard pzgift"><div class="pzgi">🎁</div><h3>${T("لغز المكافأة!", "Reward puzzle!")}</h3>
+      <p>${d ? T(`ربحت <b>${c}</b> عملات زيكراكس 🪙`, `You won <b>${c}</b> ZIGRAX coins 🪙`) : T(`هديتك <b>${c}</b> عملات 🪙 محفوظة. سجّل دخول حتى تستلمها.`, `Your <b>${c}</b> coins 🪙 are kept. Sign in to get them.`)}</p>
+      ${ad ? `<button class="primary wide" id="pzgAd">🎬 ${T(`شاهد إعلان وخذ ${c * 2}`, `Watch an ad and take ${c * 2}`)}</button>` : ""}
+      ${d ? "" : `<button class="primary wide" id="pzgIn">${T("تسجيل الدخول", "Sign in")}</button>`}
+      <button class="wide" id="pzgOk">${d ? T(`خذ ${c} وكمّل`, `Take ${c} and go on`) : T("بعدين", "Later")}</button>
+      ${d ? `<small class="muted">${T("رصيدك", "Balance")}: ${d.bal} 🪙 · ${T("باقي هدايا اليوم", "gifts left today")}: ${d.pz.left}</small>` : ""}</div>`;
+    document.body.appendChild(el);
+    const close = () => el.remove();
+    $("pzgOk").onclick = close;
+    if ($("pzgIn")) $("pzgIn").onclick = () => { close(); showTab("profile"); };
+    if ($("pzgAd")) $("pzgAd").onclick = async () => {
+      if (!adRewardAvailable(slot)) { adBlockedNotice(false); return; }
+      const b = $("pzgAd"); b.disabled = true;
+      const ok = await adRewarded(slot); zxT("puzzles", "gift_ad", ok === true ? "earned" : ok === null ? "noad" : "skipped");
+      if (ok !== true) { b.disabled = false; toast(ok === null ? T("ما ظهر الإعلان، جرّب مرة ثانية", "No ad could be shown, try again") : T("لازم تكمل الإعلان للنهاية", "Watch the ad to the end")); return; }
+      try { const r = await frRpc("store_puzzle", { p_n: n, p_ad: true }); zsKeep(r); beep("win"); confetti(); toast(`🎉 ${T(`صارت ${c * 2} عملات`, `Now ${c * 2} coins`)} 🪙`); close(); }
+      catch (e) { b.disabled = false; toast("⚠️ " + zsErr(e)); }
+    };
   }
   // a puzzle solved before: no stars, no points, no rating; only the daily puzzle still keeps the streak
   function pzPractice(c) {
@@ -22120,7 +22159,7 @@ const APP_BUILD = 132;
       case "report_reply": return ["🛡", T("رد الإدارة على بلاغك: ", "Admin reply to your report: ") + esc(x.body || "")];
       case "report_done": return ["🛡", d.status === "resolved" ? T("راجعت الإدارة بلاغك واتخذت الإجراء المناسب. شكراً لك.", "The admins reviewed your report and took action. Thank you.") : T("راجعت الإدارة بلاغك ولم تجد مخالفة.", "The admins reviewed your report and found no violation.")];
       case "tour_soon": return ["⏰", T("البطولة ", "Tournament ") + nm + T(" تبدأ خلال 5 دقائق", " starts in 5 minutes")];
-      case "pts": return ["🪙", `<b>${d.n > 0 ? "+" : ""}${+d.n || 0}</b> ${T("نقطة زيكراكس", "ZIGRAX points")}${d.place >= 1 && d.place <= 3 ? " — " + ["🥇", "🥈", "🥉"][d.place - 1] : ""} — ` + nm];
+      case "pts": return ["🪙", `<b>${d.n > 0 ? "+" : ""}${+d.n || 0}</b> ${T("عملة زيكراكس", "ZIGRAX coins")}${d.place >= 1 && d.place <= 3 ? " — " + ["🥇", "🥈", "🥉"][d.place - 1] : ""} — ` + nm];
       case "tour_start": return ["🏆", T("بدأت البطولة ", "Tournament started: ") + nm];
       case "tour_game": return ["♟", T("مباراتك جاهزة في ", "Your game is ready in ") + nm + (x.actor_name ? " " + T("ضد ", "vs ") + who : "")];
       case "tour_end": return [d.place === 1 ? "🥇" : d.place === 2 ? "🥈" : d.place === 3 ? "🥉" : "🏁", T("انتهت البطولة ", "Tournament finished: ") + nm + ` — ${T("مركزك", "you placed")} ${d.place || "?"}/${d.of || "?"}`];
@@ -22192,7 +22231,7 @@ const APP_BUILD = 132;
   // ======================================================================
   const ZS = { d: null, at: 0, inv: store.get("zx_inv", {}) || {} };
   function zsInv(k) { return session && ZS.inv.uid === session.uid ? (ZS.inv.m || {})[k] | 0 : 0; }
-  function zsKeep(d) { ZS.d = d; ZS.at = Date.now(); ZS.inv = { uid: session.uid, m: d.inv || {} }; store.set("zx_inv", ZS.inv); const n = $("tabStoreN"); if (n) n.hidden = d.gift.got; return d; }
+  function zsKeep(d) { ZS.d = d; ZS.at = Date.now(); ZS.inv = { uid: session.uid, m: d.inv || {} }; store.set("zx_inv", ZS.inv); const n = $("tabStoreN"); if (n) n.hidden = d.gift.got; setTimeout(pzGiftDue, 1500); return d; }
   async function zsLoad(force) { if (!session) throw new Error("auth"); if (!force && ZS.d && ZS.uid === session.uid && Date.now() - ZS.at < 30000) return ZS.d; const u = session.uid, d = await frRpc("store_get"); if (!d || !d.gift || !d.items) throw Object.assign(new Error("closed"), { status: 404 }); ZS.uid = u; return zsKeep(d); }
   async function zsUse(k) { try { const left = await frRpc("inv_use", { p_item: k }); ZS.inv.m[k] = left | 0; store.set("zx_inv", ZS.inv); return true; } catch (e) { if (e && e.message === "none") { ZS.inv.m[k] = 0; store.set("zx_inv", ZS.inv); } return false; } }
   const ZS_ITEM = {
@@ -22206,34 +22245,50 @@ const APP_BUILD = 132;
     badge_lion: ["🦁", "شارة الأسد", "Lion badge", "تظهر يم اسمك بالبطولات 30 يوم", "Next to your name in tournaments for 30 days"],
     badge_bolt: ["⚡", "شارة البرق", "Bolt badge", "تظهر يم اسمك بالبطولات 30 يوم", "Next to your name in tournaments for 30 days"],
     badge_gem: ["💎", "شارة الجوهرة", "Gem badge", "تظهر يم اسمك بالبطولات 30 يوم", "Next to your name in tournaments for 30 days"] };
-  const zsErr = e => ({ poor: T("نقاطك ما تكفي", "Not enough points"), already: T("أخذت هدية اليوم", "You already took today's gift"), daylimit: T("خلصت إعلانات اليوم، ارجع باچر", "That's all for today, come back tomorrow"), wait: T("انتظر شوية وجرّب", "Wait a little and try again"), noitem: T("هذا الشي مو متوفر هسه", "Not available right now") })[e && e.message] || (srvMissing(e) ? T("المتجر يفتح قريباً", "The store opens soon") : frErrText(e));
+  // an opening star was finished: a few coins, each star once
+  function zsStar(key, i) {
+    if (!session) return;
+    frRpc("store_opening", { p_key: String(key).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 40) + ":" + i }).then(d => { if (!d || !d.op) return; zsKeep(d); toast(`⭐ +${d.op.n} 🪙 ${T("عملات زيكراكس", "ZIGRAX coins")}`); }, () => {});
+  }
+  const zsErr = e => ({ poor: T("عملاتك ما تكفي", "Not enough coins"), already: T("أخذت هدية اليوم", "You already took today's gift"), daylimit: T("خلصت إعلانات اليوم، ارجع باچر", "That's all for today, come back tomorrow"), wait: T("انتظر شوية وجرّب", "Wait a little and try again"), noitem: T("هذا الشي مو متوفر هسه", "Not available right now") })[e && e.message] || (srvMissing(e) ? T("المتجر يفتح قريباً", "The store opens soon") : frErrText(e));
   async function zsShow() {
     const box = $("stBody"); if (!box) return;
-    if (!session) { box.innerHTML = `<div class="card stlog"><div class="big">🛒</div><h2>${T("متجر زيكراكس", "ZIGRAX store")}</h2><p class="muted">${T("سجّل دخول حتى تجمع نقاط وتستبدلها باشتراك وبطاقات وشارات.", "Sign in to collect points and swap them for a membership, cards and badges.")}</p><button class="primary wide" id="stLog">${T("تسجيل الدخول", "Sign in")}</button></div>`; $("stLog").onclick = () => showAuth(true); return; }
+    if (!session) { box.innerHTML = `<div class="card stlog"><div class="big">🛒</div><h2>${T("متجر زيكراكس", "ZIGRAX store")}</h2><p class="muted">${T("سجّل دخول حتى تجمع عملات زيكراكس وتستبدلها باشتراك وبطاقات وشارات.", "Sign in to collect ZIGRAX coins and swap them for a membership, cards and badges.")}</p><button class="primary wide" id="stLog">${T("تسجيل الدخول", "Sign in")}</button></div>`; $("stLog").onclick = () => showAuth(true); return; }
     if (ZS.d && ZS.uid === session.uid) zsDraw(); else box.innerHTML = `<div class="card muted">${T("جاري التحميل…", "Loading…")}</div>`;
     try { await zsLoad(true); if (curPage === "store") zsDraw(); } catch (e) { if (!ZS.d) box.innerHTML = `<div class="card"><div class="msg bad">${esc(zsErr(e))}</div></div>`; }
   }
   function zsDraw() {
-    const d = ZS.d, g = d.gift, L = g.list, R = d.rules, P = T("نقطة", "pts"), day = g.got ? g.streak : g.streak + 1;
+    const d = ZS.d, g = d.gift, L = g.list, R = d.rules, P = T("عملة", "coins"), day = g.got ? g.streak : g.streak + 1;
     const card = x => { const m = ZS_ITEM[x.k]; if (!m) return ""; const ok = d.bal >= x.p; return `<div class="sti ${/^sub/.test(x.k) ? "gold" : ""}"><i>${m[0]}</i><div><b>${T(m[1], m[2])}</b><small>${T(m[3], m[4])}</small></div><button class="${ok ? "primary" : ""}" data-buy="${x.k}" ${ok ? "" : "disabled"}>🪙 ${x.p}</button></div>`; };
     const grp = (t, f) => { const l = d.items.filter(f); return l.length ? `<div class="card"><h3>${t}</h3><div class="stg">${l.map(card).join("")}</div></div>` : ""; };
     const inv = [["rename_team", "🪪", T("بطاقة تغيير اسم الفريق", "Team name card")], ["hint", "💡", T("تلميح", "Hints")], ["shield", "🛡", T("درع السلسلة", "Streak shield")]].filter(x => d.inv[x[0]]);
     const slot = adSlotWanted("store_reward") ? "store_reward" : "puzzle_hint", ad = d.ads.left > 0 && adSlotWanted(slot);
-    const H = { tour: ["🏆", T("بطولة رسمية", "Official tournament")], team: ["🛡️", T("دوري الفرق", "Team league")], season: ["👑", T("نهاية موسم الفرق", "Team season")], daily: ["🎁", T("هدية يومية", "Daily gift")], ad: ["📺", T("إعلان", "Ad")], buy: ["🛒", T("شراء", "Bought")], admin: ["⭐", T("من الإدارة", "From the admins")] };
-    $("stBody").innerHTML = `<div class="card sthead"><div class="stbal"><span>🪙</span><b>${d.bal}</b><small>${T("نقطة زيكراكس", "ZIGRAX points")}</small></div>
-        <div class="stme">${d.sub ? `<span>⭐ ${T("اشتراكك لغاية", "Member until")} ${nwDay(d.sub)}</span>` : ""}${d.badge ? `<span>${ZS_BADGE[d.badge.b] || ""} ${T("شارتك لغاية", "Badge until")} ${nwDay(d.badge.until)}</span>` : ""}${inv.map(x => `<span>${x[1]} ${x[2]} × ${d.inv[x[0]]}</span>`).join("")}</div></div>
-      <div class="card"><h3>🎁 ${T("هدية اليوم", "Daily gift")}</h3><div class="stdays">${L.map((n, i) => `<div class="${i < Math.min(day, L.length) - (g.got ? 0 : 1) ? "got" : i === Math.min(day, L.length) - 1 && !g.got ? "now" : ""}"><small>${T("يوم", "Day")} ${i + 1}</small><b>+${n}</b></div>`).join("")}</div>
-        <button class="${g.got ? "" : "primary"} wide" id="stGift" ${g.got ? "disabled" : ""}>${g.got ? "✓ " + T("أخذتها اليوم، ارجع باچر", "Taken today, come back tomorrow") : "🎁 " + T("خذ", "Take") + ` ${g.n} ${P}`}</button>
-        ${ad ? `<button class="wide" id="stAd" style="margin-top:8px">📺 ${T("شاهد إعلان وخذ", "Watch an ad for")} ${d.ads.n} ${P} <small>(${T("باقي", "left")} ${d.ads.left})</small></button>` : ""}<div class="msg" id="stMsg"></div></div>
-      ${grp("⭐ " + T("الاشتراك", "Membership"), x => /^sub/.test(x.k))}${grp("🎫 " + T("البطاقات", "Cards"), x => /^(rename_team|hints10|shield)$/.test(x.k))}${grp("✨ " + T("الشارات", "Badges"), x => /^badge/.test(x.k))}
-      <div class="card"><h3>🪙 ${T("شلون تجمع نقاط؟", "How do you earn points?")}</h3><ul class="stul">
-        <li>🏅 ${T("البطولات الرسمية", "Official tournaments")}: 🥇 ${R.t1} · 🥈 ${R.t2} · 🥉 ${R.t3}. ${T(`وكل من يلعب مباراتين كاملة ياخذ ${R.play}.`, `Everyone who plays two full games gets ${R.play}.`)}</li>
-        <li>🛡️ ${T("دوري الفرق", "Team league")}: ${T(`كل لاعب بالفريق الفائز ${R.lw}، والتعادل ${R.ld}.`, `each player of the winning team ${R.lw}, a draw ${R.ld}.`)}</li>
-        <li>👑 ${T("نهاية موسم الفرق", "End of a team season")}: 🥇 ${R.s1} · 🥈 ${R.s2} · 🥉 ${R.s3} ${T("لكل لاعب شارك", "for each player who took part")}</li>
-        <li>🎁 ${T("الهدية اليومية تزيد كل يوم متتالي", "The daily gift grows with every day in a row")}</li></ul><small class="muted">${T("النقاط ما تنباع وما تنتقل لحساب ثاني.", "Points can't be sold or moved to another account.")}</small></div>
+    const H = { tour: ["🏆", T("بطولة رسمية", "Official tournament")], team: ["🛡️", T("دوري الفرق", "Team league")], season: ["👑", T("نهاية موسم الفرق", "Team season")], daily: ["🎁", T("هدية يومية", "Daily gift")], ad: ["📺", T("إعلان", "Ad")], buy: ["🛒", T("شراء", "Bought")], pz: ["🧩", T("لغز المكافأة", "Reward puzzle")], pzad: ["🎬", T("مضاعفة لغز المكافأة", "Reward puzzle, doubled")], op: ["⭐", T("نجمة افتتاح", "Opening star")], king: ["👑", T("ملك الرقعة", "Board King")], admin: ["⭐", T("من الإدارة", "From the admins")] };
+    const tab = ZS.tab || "gifts", A = d.ads, amax = A.max || 5, used = amax - A.left;
+    const gifts = `<div class="card"><h3>🎁 ${T("هدية اليوم", "Daily gift")}</h3><div class="stdays">${L.map((n, i) => `<div class="${i < Math.min(day, L.length) - (g.got ? 0 : 1) ? "got" : i === Math.min(day, L.length) - 1 && !g.got ? "now" : ""}"><small>${T("يوم", "Day")} ${i + 1}</small><b>+${n}</b></div>`).join("")}</div>
+        <button class="${g.got ? "" : "primary"} wide" id="stGift" ${g.got ? "disabled" : ""}>${g.got ? "✓ " + T("أخذتها اليوم، ارجع باچر", "Taken today, come back tomorrow") : "🎁 " + T("خذ", "Take") + ` ${g.n} ${P}`}</button><div class="msg" id="stMsg"></div></div>
+      ${adSlotWanted(slot) ? `<div class="card"><h3>🎬 ${T("احصل على مكافآتك", "Get your rewards")}</h3><small class="muted">${T(`كل إعلان تكمله ينطيك ${A.n} ${P}. إنت تختار، وماكو شي إجباري.`, `Every ad you finish gives ${A.n} coins. It's your choice.`)}</small>
+        <div class="stads">${Array.from({ length: amax }, (_, k) => k < used ? `<button class="done" disabled><span>✅</span><b>+${A.n}</b></button>` : k === used ? `<button class="primary" id="stAd"><span>🎬</span><b>+${A.n}</b></button>` : `<button disabled><span>🔒</span><b>+${A.n}</b></button>`).join("")}</div>
+        <small class="muted">${A.left ? T(`باقي ${A.left} من ${amax} اليوم`, `${A.left} of ${amax} left today`) : T("خلصتها كلها اليوم، ارجع باچر 👏", "All done for today, come back tomorrow 👏")}</small></div>` : ""}
       ${d.hist.length ? `<div class="card"><h3>🧾 ${T("السجل", "History")}</h3>${d.hist.map(h => `<div class="sth"><i>${(H[h.kind] || ["•"])[0]}</i><span>${(H[h.kind] || ["", h.kind])[1]}${h.note ? ` <small dir="auto">${esc(h.kind === "buy" && ZS_ITEM[h.note] ? T(ZS_ITEM[h.note][1], ZS_ITEM[h.note][2]) : h.note)}</small>` : ""}</span><b class="${h.n > 0 ? "up" : "dn"}" dir="ltr">${h.n > 0 ? "+" : ""}${h.n}</b><small>${nwDay(h.at)}</small></div>`).join("")}</div>` : ""}`;
+    const shop = `${grp("⭐ " + T("الاشتراك", "Membership"), x => /^sub/.test(x.k))}${grp("🎫 " + T("البطاقات", "Cards"), x => /^(rename_team|hints10|shield)$/.test(x.k))}${grp("✨ " + T("الشارات", "Badges"), x => /^badge/.test(x.k))}`;
+    const row = (ic, t, x, n, left) => `<div class="sthow"><i>${ic}</i><div><b>${t}</b><small>${x}</small></div><em>${n} 🪙${left ? `<small>${left}</small>` : ""}</em></div>`, lf = (a, b) => T(`باقي ${a} من ${b}`, `${a} of ${b} left`);
+    const how = `<div class="card"><h3>❓ ${T("كيف تربح عملات زيكراكس؟", "How do you earn ZIGRAX coins?")}</h3>
+      ${row("🎁", T("الهدية اليومية", "Daily gift"), T("ادخل كل يوم، وتزيد مع كل يوم متتالي", "Come every day; it grows with every day in a row"), `<span dir="ltr">${L[0]}–${L[L.length - 1]}</span>`, g.got ? "✓ " + T("اليوم", "today") : T("تنتظرك", "waiting"))}
+      ${d.pz ? row("🧩", T("لغز المكافأة", "Reward puzzle"), T("كمّل كل 5 ألغاز، وتكدر تضاعفها بإعلان", "Finish every 5 puzzles; an ad doubles it"), `<span dir="ltr">${d.pz.n}–${d.pz.n * 2}</span>`, lf(d.pz.left, d.pz.max)) : ""}
+      ${d.op ? row("⭐", T("نجمة افتتاح", "Opening star"), T("اختم اختبار أي نجمة بالافتتاحيات", "Pass the test of any opening star"), d.op.n, lf(d.op.left, d.op.max)) : ""}
+      ${adSlotWanted(slot) ? row("🎬", T("شاهد إعلان", "Watch an ad"), T("من صفحة مكافآتك", "On the rewards tab"), A.n, lf(A.left, amax)) : ""}
+      ${R.k1 ? row("👑", T("ملك الرقعة", "Board King"), T("أول ثلاثة كل أسبوع", "The first three every week"), `${R.k1} · ${R.k2} · ${R.k3}`) : ""}
+      ${row("🏅", T("البطولات الرسمية", "Official tournaments"), T(`المراكز الثلاثة، و${R.play} لكل من يلعب مباراتين كاملة`, `Places 1 to 3, and ${R.play} for two full games`), `${R.t1} · ${R.t2} · ${R.t3}`)}
+      ${row("🛡️", T("دوري الفرق", "Team league"), T(`الفوز ${R.lw} والتعادل ${R.ld} لكل لاعب، ونهاية الموسم للفرق الثلاثة الأولى`, `A win ${R.lw}, a draw ${R.ld} for each player; the first three teams at the end of a season`), `${R.s1} · ${R.s2} · ${R.s3}`)}
+      <small class="muted">${T("العملات ما تنباع وما تنتقل لحساب ثاني.", "Coins can't be sold or moved to another account.")}</small></div>`;
+    $("stBody").innerHTML = `<div class="card sthead"><div class="stbal"><span>🪙</span><b>${d.bal}</b><small>${T("عملة زيكراكس", "ZIGRAX coins")}</small></div>
+        <div class="stme">${d.sub ? `<span>⭐ ${T("اشتراكك لغاية", "Member until")} ${nwDay(d.sub)}</span>` : ""}${d.badge ? `<span>${ZS_BADGE[d.badge.b] || ""} ${T("شارتك لغاية", "Badge until")} ${nwDay(d.badge.until)}</span>` : ""}${inv.map(x => `<span>${x[1]} ${x[2]} × ${d.inv[x[0]]}</span>`).join("")}</div></div>
+      <div class="sttabs">${[["gifts", "🎁 " + T("مكافآتك", "Rewards")], ["shop", "🛒 " + T("المتجر", "Shop")], ["how", "❓ " + T("كيف تربح", "How to earn")]].map(t => `<button data-stt="${t[0]}" class="${t[0] === tab ? "on" : ""}">${t[1]}</button>`).join("")}</div>
+      ${tab === "gifts" ? gifts : tab === "shop" ? shop : how}`;
     const msg = (t, c) => { const m = $("stMsg"); if (m) { m.className = "msg " + (c || ""); m.textContent = t; } };
-    $("stGift").onclick = async () => { $("stGift").disabled = true; try { zsKeep(await frRpc("store_gift")); beep("win"); confetti(); zxT("store", "gift", String(ZS.d.gift.streak)); zsDraw(); } catch (e) { msg(zsErr(e), "bad"); if (e && e.message === "already") zsLoad(true).then(zsDraw).catch(() => {}); } };
+    document.querySelectorAll("#stBody [data-stt]").forEach(b => b.onclick = () => { ZS.tab = b.dataset.stt; zsDraw(); });
+    if ($("stGift")) $("stGift").onclick = async () => { $("stGift").disabled = true; try { zsKeep(await frRpc("store_gift")); beep("win"); confetti(); zxT("store", "gift", String(ZS.d.gift.streak)); zsDraw(); } catch (e) { msg(zsErr(e), "bad"); if (e && e.message === "already") zsLoad(true).then(zsDraw).catch(() => {}); } };
     if ($("stAd")) $("stAd").onclick = async () => {
       if (!adRewardAvailable(slot)) { adBlockedNotice(false); return; }
       const ok = await adRewarded(slot); zxT("store", "ad", ok === true ? "earned" : ok === null ? "noad" : "skipped");
@@ -23308,7 +23363,7 @@ const APP_BUILD = 132;
     if (liveG.length) act += ` <button${d.my_game ? ' class="sm ghost"' : ""} id="trLive">🔴 ${T("شاهد المباريات مباشرة", "Watch live")} (${liveG.length})</button>`;
     if (t.status === "open" && (t.mine || session.is_admin)) act += ` <button class="sm ghost" id="trCancel">✖ ${T("إلغاء البطولة", "Cancel tournament")}</button>`;
     $("trBody").innerHTML = `<div class="card"><div class="admrow"><button class="sm" id="trBack">→ ${T("كل البطولات", "All tournaments")}</button><button class="sm ghost" id="trShare">🔗 ${T("دعوة", "Invite")}</button></div>
-      <h2 class="trname" dir="auto">${f[0]} ${esc(t.name)}</h2>${t.official ? `<div class="trprz"><b>🏅 ${T("بطولة رسمية", "Official tournament")}</b><span>🥇 ${+(t.prizes || [])[0] || 0}</span><span>🥈 ${+(t.prizes || [])[1] || 0}</span><span>🥉 ${+(t.prizes || [])[2] || 0}</span><small>${T("نقطة زيكراكس", "ZIGRAX points")}</small></div>` : ""}
+      <h2 class="trname" dir="auto">${f[0]} ${esc(t.name)}</h2>${t.official ? `<div class="trprz"><b>🏅 ${T("بطولة رسمية", "Official tournament")}</b><span>🥇 ${+(t.prizes || [])[0] || 0}</span><span>🥈 ${+(t.prizes || [])[1] || 0}</span><span>🥉 ${+(t.prizes || [])[2] || 0}</span><small>${T("عملة زيكراكس", "ZIGRAX coins")}</small></div>` : ""}
       <div class="note">${esc(T(f[1], f[2]))} · ⏱ ${trTc(t)} · 👥 ${d.players.length}/${t.max_players}${nRes ? ` · 🪑 ${T("احتياط", "reserves")} ${rWait}/${nRes}` : ""} · ${T("البدء", "Start")}: ${trDate(t.starts_at)} · <span dir="ltr">${esc(t.creator_name || "")}</span></div>
       ${t.descr ? `<div class="note" dir="auto">${esc(t.descr)}</div>` : ""}
       <div class="trline">${trStatus(t)}</div><div class="tract">${act}</div><div class="msg" id="trMsg"></div>
@@ -29266,7 +29321,7 @@ const APP_BUILD = 132;
   setTimeout(adFirstDay, 0);
   const adUnitOk = s => !!(s && (ADS.cfg.test || /^ca-app-pub-\d{16}\/\d{10}$/.test(s.unit || "")));
   // ===== 1.0.120: the full-screen ad (slot "game_break") =====
-  // Only where something has just ended (a bot game, a closed analysis report, every 10 solved puzzles), never on opening or
+  // Only where something has just ended (a bot game, a closed analysis report), never on opening or
   // leaving the app, never while anything is being played. Once a day, not in a user's first 5 days, not within 10 minutes
   // of a rewarded ad, not for members. It must be loaded already: nothing pops up late.
   const ADBR = { days: 5, perDay: 1, afterReward: 600000, wait: 1100, busy: false };
