@@ -1,2 +1,9 @@
-1.0.117: READY_FOR_SALE
-exit 0 Fri Dec 25 18:42:13 UTC 2026
+✓ version 1.0.120 created
+✓ release automatically after approval
+✓ what's new ar-SA
+builds: 181=VALID
+✓ build 181 attached
+✓ version added
+✓ SENT FOR REVIEW
+version 1.0.120: {"appStoreState":"WAITING_FOR_REVIEW","appVersionState":"WAITING_FOR_REVIEW"}
+exit 0 Fri Dec 25 19:11:25 UTC 2026
