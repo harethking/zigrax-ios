@@ -12,31 +12,27 @@ require "net/http"
 require "uri"
 
 APP = "6835940613"
-VERSION = "1.0.117"
-OLD_VERSION = "1.0.80"   # still in review: "swap" pulls it back and turns it into VERSION
+VERSION = "1.0.120"
+OLD_VERSION = "1.0.117"   # still in review: "swap" pulls it back and turns it into VERSION
 # App Store search keywords (max 100 characters, no spaces, no words already in the app name, no other apps' names)
 KEYWORDS = "شطرنج,chess,stockfish,ستوكفيش,ألغاز,لغز,puzzles,افتتاحيات,openings,zigrax,بطولات,مباريات,كش,ملك"
 WHATS_NEW = {
-  "ar" => "• دخول سريع بحساب Apple أو Google
-• الفرق: سوِّ فريقك وتحدَّ الفرق الثانية
-• البطولات: لاعبون احتياط وبداية أسرع
-• العب ضد زيكراكس بصوتك
-• دراما شطرنجية: مباراتك بفيديو مع شرح
-• مرآة العقل تحفظ مبارياتك بحسابك
-• تدريب حفظ الرقعة ونهايات أكثر
-• تلميح اختياري ضد البوت
-• الشاشة ما تقرّب بعد عند الضغط السريع
-• أسرع وأخف على الإنترنت، مع إصلاحات كثيرة",
-  "en" => "• Quick sign-in with Apple or Google
-• Teams: create yours and challenge others
-• Tournaments: reserve players and faster starts
-• Play ZIGRAX with your voice
-• Chess Drama: your game as a narrated video
-• Mind Mirror keeps your games in your account
-• Board memory training and more endgames
-• Optional hint against the bot
-• The screen no longer zooms in on fast taps
-• Faster, uses less data, plus many fixes"
+  "ar" => "• متجر زيغراكس: اجمع عملات من اللعب والألغاز، وخذ إطارات وأسماء ملونة واحتفال فوز
+• دوري الفرق 4 ضد 4، ورابط دعوة للفريق
+• جوائز للبطولات الرسمية، ومشاهدة مباشرة، واستراحة بين الجولات
+• ادعُ أصدقاءك واحصل على عملات
+• قسم الأحداث، والاقتراحات والتصويت
+• تغيير الرقعة والقطع صار أسهل
+• تصنيف أدق للنقلات المدهشة
+• ترجمات أفضل بكل اللغات وإصلاحات عامة",
+  "en" => "• ZIGRAX Store: earn coins by playing and get frames, coloured names and win effects
+• Team league, 4 against 4, with team invite links
+• Prizes in official tournaments, live viewing and a break between rounds
+• Invite friends and earn coins
+• Events page, and suggestions you can vote on
+• Easier board and piece changes
+• More accurate brilliant moves
+• Better translations in every language, plus fixes"
 }
 PRIVACY = "https://zigrax-legal.vercel.app/privacy-policy.html"
 SUBTITLE = "تحليل وألغاز وافتتاحيات"
@@ -197,7 +193,7 @@ when "tf"   # read only: the newest build and who can test it (counts only, this
     d = b["data"]&.first
     st = d&.dig("attributes", "processingState")
     v = (b["included"] || []).find { |x| x["type"] == "preReleaseVersions" }&.dig("attributes", "version")
-    if v == "1.0.117" && st != "PROCESSING"
+    if v == VERSION && st != "PROCESSING"
       puts "build #{v} (#{d.dig("attributes", "version")}) #{st} #{(b["included"] || []).find { |x| x["type"] == "buildBetaDetails" }&.dig("attributes", "internalBuildState")}"
       break
     end
