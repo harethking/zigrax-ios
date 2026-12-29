@@ -12,27 +12,27 @@ require "net/http"
 require "uri"
 
 APP = "6835940613"
-VERSION = "1.0.120"
-OLD_VERSION = "1.0.117"   # still in review: "swap" pulls it back and turns it into VERSION
+VERSION = "1.0.121"
+OLD_VERSION = "1.0.120"   # still in review: "swap" pulls it back and turns it into VERSION
 # App Store search keywords (max 100 characters, no spaces, no words already in the app name, no other apps' names)
 KEYWORDS = "شطرنج,chess,stockfish,ستوكفيش,ألغاز,لغز,puzzles,افتتاحيات,openings,zigrax,بطولات,مباريات,كش,ملك"
 WHATS_NEW = {
-  "ar" => "• متجر زيغراكس: اجمع عملات من اللعب والألغاز، وخذ إطارات وأسماء ملونة واحتفال فوز
-• دوري الفرق 4 ضد 4، ورابط دعوة للفريق
-• جوائز للبطولات الرسمية، ومشاهدة مباشرة، واستراحة بين الجولات
-• ادعُ أصدقاءك واحصل على عملات
-• قسم الأحداث، والاقتراحات والتصويت
-• تغيير الرقعة والقطع صار أسهل
-• تصنيف أدق للنقلات المدهشة
-• ترجمات أفضل بكل اللغات وإصلاحات عامة",
-  "en" => "• ZIGRAX Store: earn coins by playing and get frames, coloured names and win effects
-• Team league, 4 against 4, with team invite links
-• Prizes in official tournaments, live viewing and a break between rounds
-• Invite friends and earn coins
-• Events page, and suggestions you can vote on
-• Easier board and piece changes
-• More accurate brilliant moves
-• Better translations in every language, plus fixes"
+  "ar" => "• دوري الفرق بنظام جديد: مجموعات والكل ضد الكل، مع بث مباشر لكل الرقع
+• ألغاز للمبتدئين: كش مات بنقلة، وقطعة بدون حماية، مع شرح بعد كل حل
+• بطاقة لكل لاعب وألقاب من البطولات الرسمية
+• عداد يبين وقت حضور خصمك بالبطولة
+• استطلاع جاهزية لأعضاء الفريق وآخر ظهور
+• 3 قوالب فيديو جديدة: الورقة المقصوصة والبارون والوهم
+• تدرب على أخطائك بضغطة بعد التحليل
+• إصلاح عرض التعادل وفتح الدروس، وإصلاحات عامة",
+  "en" => "• New team league: groups where everybody plays everybody, with all boards live
+• Beginner puzzles: mate in one and unguarded pieces, explained after each answer
+• Player cards, and titles from official tournaments
+• A countdown for an opponent who hasn't shown up
+• Team readiness poll and last seen
+• 3 new video templates: Paper Cut, The Baron and Illusion
+• Drill your mistakes with one tap after an analysis
+• Fixes for draw offers and lesson unlocking, plus general fixes"
 }
 PRIVACY = "https://zigrax-legal.vercel.app/privacy-policy.html"
 SUBTITLE = "تحليل وألغاز وافتتاحيات"
