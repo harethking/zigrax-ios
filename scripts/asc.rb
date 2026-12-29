@@ -24,7 +24,7 @@ WHATS_NEW = {
 • استطلاع جاهزية لأعضاء الفريق وآخر ظهور
 • 3 قوالب فيديو جديدة: الورقة المقصوصة والبارون والوهم
 • تدرب على أخطائك بضغطة بعد التحليل
-• إصلاح عرض التعادل وفتح الدروس، وإصلاحات عامة",
+• إصلاح انتهاء مدة الدخول وعرض التعادل وفتح الدروس",
   "en" => "• New team league: groups where everybody plays everybody, with all boards live
 • Beginner puzzles: mate in one and unguarded pieces, explained after each answer
 • Player cards, and titles from official tournaments
@@ -32,7 +32,7 @@ WHATS_NEW = {
 • Team readiness poll and last seen
 • 3 new video templates: Paper Cut, The Baron and Illusion
 • Drill your mistakes with one tap after an analysis
-• Fixes for draw offers and lesson unlocking, plus general fixes"
+• Fixes for sign-in timeouts, draw offers and lesson unlocking"
 }
 PRIVACY = "https://zigrax-legal.vercel.app/privacy-policy.html"
 SUBTITLE = "تحليل وألغاز وافتتاحيات"
